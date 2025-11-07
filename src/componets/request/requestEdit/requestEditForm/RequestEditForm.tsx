@@ -5,20 +5,15 @@ import {
   InputLabel,
   MenuItem,
   Select,
-  TextareaAutosize,
+  TextField,
 } from "@mui/material";
 import "./RequestEditForm.css";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "../../../../store/mapStore";
-import dayjs, { Dayjs } from "dayjs";
-import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
-import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
-import { DatePicker } from "@mui/x-date-pickers/DatePicker";
-import { RequestModel } from "../../../../core/models/RequestModel";
 import { useEffect, useState } from "react";
-import { RequestListAction } from "../../requestList/_redux/requestListAction";
 import { closeEditForm } from "./_redux/EditFormReducer";
 import { uploadRequestEditAction } from "../_redux/requestEditAction";
+import { RequestListAction } from "../../requestList/_redux/requestListAction";
 import Cookies from "js-cookie";
 import { NotificationManager } from "react-notifications";
 import { isActionOf } from "../../../../core/redux/actions";
@@ -26,58 +21,77 @@ import {
   uploadRequestEditErrorReducer,
   uploadRequestEditSuccessReducer,
 } from "../_redux/requestEditReducer";
+import { UserExtraModel } from "../../../../core/models/UserExtramodel";
+
+// Mapeos para select
+const CITY_OPTIONS = [
+  { id: "8f24b734-b8d1-40df-91e9-09dc97a6e1f3", label: "Medellín" },
+  { id: "2f24b734-b8d1-40df-91e9-09dc97a6e1f3", label: "Bogotá" },
+  { id: "3f24b734-b8d1-40df-91e9-09dc97a6e1f3", label: "Rionegro" },
+  { id: "4f24b734-b8d1-40df-91e9-09dc97a6e1f3", label: "Cali" },
+];
+const DOC_TYPE_OPTIONS = [
+  { id: "44444444-4444-4444-4444-444444444444", label: "Cédula" },
+  { id: "33333333-3333-3333-3333-333333333333", label: "Tarjeta Identidad" },
+  { id: "22222222-2222-2222-2222-222222222222", label: "Cédula Extranjería" },
+  { id: "11111111-1111-1111-1111-111111111111", label: "Pasaporte" },
+];
 
 export const RequestEditForm = () => {
   const result = useSelector((state: RootState) => state.editRequest.result);
-
-  const username = Cookies.get("username");
+  const dispatch = useDispatch();
 
   const requestData = useSelector(
     (state: RootState) => state.editFormState.requestData
   );
   useEffect(() => {
-    if (requestData && username) {
-      setRequest({
-        id: requestData.id,
-        description: requestData.description,
-        originLanguage: requestData.originLanguage,
-        targetLanguage: requestData.targetLanguage,
-        startDate: requestData.startDate,
-        finishDate: requestData.finishDate,
-        creator: username,
-        translator: requestData.translator,
-      });
+    console.log("este es eL NULO?", requestData);
+
+    if (requestData) {
+      setUser((prev) => ({ ...prev, ...(requestData as Partial<UserExtraModel>) }));
     }
   }, [requestData]);
 
-  const dispatch = useDispatch();
-  const [request, setRequest] = useState<RequestModel>({
-    id: "",
-    description: "",
-    originLanguage: "",
-    targetLanguage: "",
-    startDate: new Date(),
-    finishDate: new Date(),
-    creator: "",
-    translator: "",
+  const [user, setUser] = useState<UserExtraModel>({
+    idType: "",
+    idNumber: "",
+    firstName: "",
+    secondName: "",
+    firstSurname: "",
+    secondSurname: "",
+    homeCity: "",
+    email: "",
+    mobileNumber: "",
   });
-  useEffect(() => {
-    if (result && result.error === false) {
-    }
-  }, [result, dispatch]);
 
-  const isRequestEmpty = () => {
-    return Object.values(request).some((value) => !value);
+  const [errors, setErrors] = useState<{ [key: string]: string }>({});
+
+  const validate = (): boolean => {
+    const err: { [key: string]: string } = {};
+    if (!user.idType) err.idType = "Selecciona tipo de documento";
+    if (!user.idNumber || !/^[0-9]+$/.test(user.idNumber)) err.idNumber = "Número inválido";
+    if (!user.firstName) err.firstName = "Primer nombre obligatorio";
+    if (!user.firstSurname) err.firstSurname = "Primer apellido obligatorio";
+    if (!user.homeCity) err.homeCity = "Ciudad obligatoria";
+    if (!user.email || !/^[\w-.]+@([\w-]+\.)+[\w-]{2,4}$/.test(user.email)) err.email = "Email inválido";
+    if (!user.mobileNumber || !/^[0-9]{7,}$/.test(user.mobileNumber)) err.mobileNumber = "Celular inválido";
+    setErrors(err);
+    return Object.keys(err).length === 0;
   };
+
   const handleUploadClick = () => {
-    dispatch(uploadRequestEditAction(request));
+    if (!validate()) {
+      NotificationManager.error("Corrige los errores para continuar", "Error", 3000);
+      return;
+    }
+    dispatch(uploadRequestEditAction(user, requestData?.id || ""));
     dispatch(RequestListAction());
   };
-  const isRequestEditOpen = useSelector(
+
+  const isEditFormOpen = useSelector(
     (state: RootState) => state.editFormState.isEditFormOpen
   );
 
-  const Today = new Date();
   const handleCloseClick = () => {
     dispatch(closeEditForm());
   };
@@ -92,215 +106,119 @@ export const RequestEditForm = () => {
       NotificationManager.error(result.messageUser, "error", 3000);
     }
   }, [dispatch, result]);
+
   return (
     <>
-      <Box
-        className={`box register-box ${isRequestEditOpen ? "open" : "opent"}`}
-      >
+      <Box className={`box register-box ${isEditFormOpen ? "open" : "opent"}`}>
         <a onClick={handleCloseClick} className="close">
           +
         </a>
         <Box className="header">
-          <h3> {isRequestEditOpen ? "EDIT REQUEST" : "NEW"}</h3>
+          <h3>{isEditFormOpen ? "EDITAR USUARIO EXTRA" : "EDITAR"}</h3>
         </Box>
-        <Box className="content">
+        <Box className="content modal-scroll-content">
           <Box className="columns">
-            <FormControl
-              variant="standard"
-              sx={{
-                m: 1,
-                minWidth: 120,
-                "& .MuiInputLabel-root": { color: "#ccc" },
-                "& .MuiInputBase-root:before": { borderBottomColor: "#ccc" },
-                "& .MuiInputBase-root:hover:not(.Mui-disabled):before": {
-                  borderBottomColor: "#ccc",
-                },
-                "& .MuiSelect-root": { color: "#ccc " },
-                "& .css-j218zi-MuiInputBase-root-MuiInput-root-MuiSelect-root::after":
-                  { borderBottom: "2px solid #fff" },
-                "& label+.css-j218zi-MuiInputBase-root-MuiInput-root-MuiSelect-root":
-                  { marginTop: "16px", color: "white" },
-                "& .MuiSelect-icon": { display: "none" }, // Oculta la flecha del select
-              }}
-            >
-              <InputLabel id="demo-simple-select-standard-label">
-                Origin Language
-              </InputLabel>
+            <FormControl variant="standard" fullWidth margin="normal">
+              <InputLabel>Tipo de documento</InputLabel>
               <Select
-                id="demo-simple-select-standard"
-                value={request.originLanguage}
-                label="Origin Language"
-                onChange={(event) =>
-                  setRequest({
-                    ...request,
-                    originLanguage: event.target.value,
-                  })
-                }
+                value={user.idType}
+                label="Tipo de documento"
+                onChange={(e) => setUser({ ...user, idType: e.target.value })}
+                error={!!errors.idType}
               >
-                <MenuItem value="">
-                  <em>N/A</em>
-                </MenuItem>
-                <MenuItem value={"English"}>English</MenuItem>
-                <MenuItem value={"Spanish"}>Spanish</MenuItem>
-                <MenuItem value={"French"}>French</MenuItem>
-                <MenuItem value={"German"}>German</MenuItem>
+                {DOC_TYPE_OPTIONS.map((item) => (
+                  <MenuItem key={item.id} value={item.id}>
+                    {item.label}
+                  </MenuItem>
+                ))}
               </Select>
+              {errors.idType && <span className="error-field">{errors.idType}</span>}
             </FormControl>
-
-            <FormControl
+            <TextField
+              label="Número de documento"
+              value={user.idNumber}
+              onChange={(e) => setUser({ ...user, idNumber: e.target.value })}
+              error={!!errors.idNumber}
+              helperText={errors.idNumber}
               variant="standard"
-              sx={{
-                m: 1,
-                minWidth: 120,
-                "& .MuiInputLabel-root": { color: "#ccc" },
-                "& .MuiInputBase-root:before": { borderBottomColor: "#ccc" },
-                "& .MuiInputBase-root:hover:not(.Mui-disabled):before": {
-                  borderBottomColor: "#ccc",
-                },
-                "& .MuiSelect-root": { color: "#ccc " },
-                "& .css-j218zi-MuiInputBase-root-MuiInput-root-MuiSelect-root::after":
-                  { borderBottom: "2px solid #fff" },
-                "& label+.css-j218zi-MuiInputBase-root-MuiInput-root-MuiSelect-root":
-                  { marginTop: "16px", color: "white" },
-                "& .MuiSelect-icon": { display: "none" }, // Oculta la flecha del select
-              }}
-            >
-              <InputLabel id="demo-simple-select-standard-label">
-                Target Language
-              </InputLabel>
-              <Select
-                id="demo-simple-select-standard"
-                value={request.targetLanguage}
-                label="Origin Language"
-                onChange={(event) =>
-                  setRequest({
-                    ...request,
-                    targetLanguage: event.target.value,
-                  })
-                }
-              >
-                <MenuItem value="">
-                  <em>N/A</em>
-                </MenuItem>
-                <MenuItem value={"English"}>English</MenuItem>
-                <MenuItem value={"Spanish"}>Spanish</MenuItem>
-                <MenuItem value={"French"}>French</MenuItem>
-                <MenuItem value={"German"}>German</MenuItem>
-              </Select>
-            </FormControl>
-            <LocalizationProvider dateAdapter={AdapterDayjs}>
-              <DatePicker
-                label="StartDate"
-                minDate={dayjs(Today)}
-                value={dayjs(request.startDate)}
-                onChange={(newValue: Dayjs | null) => {
-                  if (newValue) {
-                    setRequest({
-                      ...request,
-                      startDate: newValue.toDate(),
-                    });
-                  }
-                }}
-                sx={{
-                  "& .MuiOutlinedInput-root": {
-                    borderRadius: 0,
-                    width: "100%",
-                    font: "verdana, sans-serif",
-                    "& fieldset": {
-                      borderColor: "transparent",
-                      borderBottom: "1px solid #ccc",
-                    },
-                    "&:hover fieldset": {
-                      borderColor: "transparent", // Evita el borde en hover
-                      borderBottom: "1px solid #ccc",
-                    },
-                    "&.Mui-focused fieldset": {
-                      borderColor: "transparent", // Evita el borde en foco
-                    },
-                    "& .MuiInputBase-input": {
-                      color: "#ccc", // Color del texto
-                      backgroundColor: "transparent", // Color de fondo
-                    },
-                  },
-                  "& .MuiInputLabel-root": {
-                    color: "#ccc", // Cambia el color de la etiqueta
-                  },
-                  "& .MuiIconButton-root": {
-                    color: "#ccc", // Cambia el color del icono
-                  },
-                  " .MuiStack-root css-10o2lyd-MuiStack-root": {
-                    flexDirection: "column",
-                  },
-                }}
-              />
-            </LocalizationProvider>
-            <LocalizationProvider dateAdapter={AdapterDayjs}>
-              <DatePicker
-                label="EndDate"
-                value={dayjs(request.finishDate)}
-                onChange={(newValue: Dayjs | null) => {
-                  if (newValue) {
-                    setRequest({
-                      ...request,
-                      finishDate: newValue.toDate(),
-                    });
-                  }
-                }}
-                sx={{
-                  "& .MuiOutlinedInput-root": {
-                    borderRadius: 0,
-                    width: "100%",
-                    font: "verdana, sans-serif",
-                    "& fieldset": {
-                      borderColor: "transparent",
-                      borderBottom: "1px solid #ccc",
-                    },
-                    "&:hover fieldset": {
-                      borderColor: "transparent", // Evita el borde en hover
-                      borderBottom: "1px solid #ccc",
-                    },
-                    "&.Mui-focused fieldset": {
-                      borderColor: "transparent", // Evita el borde en foco
-                    },
-                    "& .MuiInputBase-input": {
-                      color: "#ccc", // Color del texto
-                      backgroundColor: "transparent", // Color de fondo
-                    },
-                  },
-                  "& .MuiInputLabel-root": {
-                    color: "#ccc", // Cambia el color de la etiqueta
-                  },
-                  "& .MuiIconButton-root": {
-                    color: "#ccc", // Cambia el color del icono
-                  },
-                  " .MuiStack-root css-10o2lyd-MuiStack-root": {
-                    flexDirection: "column",
-                  },
-                }}
-              />
-            </LocalizationProvider>
-          </Box>
-          <Box className="input-box">
-            <TextareaAutosize
-              maxRows={3}
-              minRows={3}
-              className="inputD"
-              placeholder="  "
-              value={request.description}
-              onChange={(event) =>
-                setRequest({
-                  ...request,
-                  description: event.target.value,
-                })
-              }
+              fullWidth
+              margin="normal"
             />
-            <span>Description</span>
-            <span></span>
+            <TextField
+              label="Primer Nombre"
+              value={user.firstName}
+              onChange={(e) => setUser({ ...user, firstName: e.target.value })}
+              error={!!errors.firstName}
+              helperText={errors.firstName}
+              variant="standard"
+              fullWidth
+              margin="normal"
+            />
+            <TextField
+              label="Segundo Nombre"
+              value={user.secondName}
+              onChange={(e) => setUser({ ...user, secondName: e.target.value })}
+              variant="standard"
+              fullWidth
+              margin="normal"
+            />
+            <TextField
+              label="Primer Apellido"
+              value={user.firstSurname}
+              onChange={(e) => setUser({ ...user, firstSurname: e.target.value })}
+              error={!!errors.firstSurname}
+              helperText={errors.firstSurname}
+              variant="standard"
+              fullWidth
+              margin="normal"
+            />
+            <TextField
+              label="Segundo Apellido"
+              value={user.secondSurname}
+              onChange={(e) => setUser({ ...user, secondSurname: e.target.value })}
+              variant="standard"
+              fullWidth
+              margin="normal"
+            />
+            <FormControl variant="standard" fullWidth margin="normal">
+              <InputLabel>Ciudad de residencia</InputLabel>
+              <Select
+                value={user.homeCity}
+                label="Ciudad de residencia"
+                onChange={(e) => setUser({ ...user, homeCity: e.target.value })}
+                error={!!errors.homeCity}
+              >
+                {CITY_OPTIONS.map((item) => (
+                  <MenuItem key={item.id} value={item.id}>
+                    {item.label}
+                  </MenuItem>
+                ))}
+              </Select>
+              {errors.homeCity && <span className="error-field">{errors.homeCity}</span>}
+            </FormControl>
+            <TextField
+              label="Correo electrónico"
+              value={user.email}
+              onChange={(e) => setUser({ ...user, email: e.target.value })}
+              error={!!errors.email}
+              helperText={errors.email}
+              variant="standard"
+              fullWidth
+              margin="normal"
+            />
+            <TextField
+              label="Celular"
+              value={user.mobileNumber}
+              onChange={(e) => setUser({ ...user, mobileNumber: e.target.value })}
+              error={!!errors.mobileNumber}
+              helperText={errors.mobileNumber}
+              variant="standard"
+              fullWidth
+              margin="normal"
+            />
           </Box>
           <Box className="input-box">
-            <Button disabled={isRequestEmpty()} onClick={handleUploadClick}>
-              UPLOAD
-            </Button>
+            <Button onClick={handleUploadClick}>GUARDAR CAMBIOS</Button>
           </Box>
         </Box>
       </Box>

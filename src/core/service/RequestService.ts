@@ -1,34 +1,31 @@
 import { RequestModel } from "../models/RequestModel";
 import axios, { AxiosResponse } from "axios";
 import Cookies from "js-cookie";
+import { UserExtraModel } from "../models/UserExtramodel";
 
 export class RequestService {
-  private PAHT_URI = "http://192.168.20.2:8005/api/v1/request";
+  private PAHT_URI = "http://localhost:8081/uco-challenge/api/v1/users";
 
   private static _instance: RequestService;
 
-  private constructor() {}
+  private constructor() { }
   public static getInstance() {
     if (!RequestService._instance) {
       RequestService._instance = new RequestService();
     }
     return this._instance;
   }
-  private saveRequestEndPoint = `${this.PAHT_URI}/create`;
-  private getRequestEndPoint = `${this.PAHT_URI}/all`;
+  private saveRequestEndPoint = `${this.PAHT_URI}`;
+  private getRequestEndPoint = `${this.PAHT_URI}/filter/0/20`;
   private deletRequestEndPoint = `${this.PAHT_URI}/delete`;
-  private editRequestEndPoint = `${this.PAHT_URI}/update`;
+  private editRequestEndPoint = `${this.PAHT_URI}`;
 
   public saveRequest(
-    request: RequestModel
-  ): Promise<AxiosResponse<RequestModel>> {
+    request: UserExtraModel
+  ): Promise<AxiosResponse<any>> {
     try {
-      const token = Cookies.get("token");
 
-      return axios.post<RequestModel>(this.saveRequestEndPoint, request, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+      return axios.post<UserExtraModel>(this.saveRequestEndPoint, request, {
       });
     } catch (error) {
       console.error(error);
@@ -36,10 +33,10 @@ export class RequestService {
     }
   }
 
-  public getRequestS(): Promise<AxiosResponse<RequestModel>> {
+  public getRequestS(): Promise<AxiosResponse<UserExtraModel>> {
     try {
       const token = Cookies.get("token");
-      return axios.get<RequestModel>(this.getRequestEndPoint, {
+      return axios.get<UserExtraModel>(this.getRequestEndPoint, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -66,12 +63,12 @@ export class RequestService {
   }
 
   public editRequest(
-    request: RequestModel
-  ): Promise<AxiosResponse<RequestModel>> {
+    request: UserExtraModel, id: string
+  ): Promise<AxiosResponse<any>> {
     try {
       const token = Cookies.get("token");
 
-      return axios.post<RequestModel>(this.editRequestEndPoint, request, {
+      return axios.put<any>(`${this.editRequestEndPoint}/${id}`, request, {
         headers: {
           Authorization: `Bearer ${token}`,
         },

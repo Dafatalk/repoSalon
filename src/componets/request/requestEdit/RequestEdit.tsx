@@ -3,9 +3,10 @@ import { IconButton } from "@mui/material";
 import { RequestModel } from "../../../core/models/RequestModel";
 import { openEditForm } from "./requestEditForm/_redux/EditFormReducer";
 import { useDispatch } from "react-redux";
+import { UserExtraModel } from "../../../core/models/UserExtramodel";
 
 interface requestData {
-  request: RequestModel;
+  request: UserExtraModel;
 }
 export const RequestEdit = (data: requestData) => {
   const dispatch = useDispatch();

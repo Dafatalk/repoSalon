@@ -1,4 +1,4 @@
-import { RequestModel } from "../../../../core/models/RequestModel";
+import { UserExtraModel } from "../../../../core/models/UserExtramodel";
 
 export enum RequestAddActionType {
   UPLOAD_REQUEST_ACTION = "requestAddReducer/uploadAction",
@@ -6,7 +6,7 @@ export enum RequestAddActionType {
 }
 
 const requestAddActions = {
-  uploadRequestAction: (newRequest: RequestModel) => ({
+  uploadRequestAction: (newRequest: UserExtraModel) => ({
     type: RequestAddActionType.UPLOAD_REQUEST_ACTION,
     payload: { newRequest },
   }),

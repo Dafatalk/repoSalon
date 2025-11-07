@@ -21,6 +21,7 @@ import {
 import { NotificationManager } from "react-notifications";
 import { RequestModel } from "../../core/models/RequestModel";
 import { uploadRequestEditAction } from "./requestEdit/_redux/requestEditAction";
+import { UserExtraModel } from "../../core/models/UserExtramodel";
 
 export const Request = () => {
   const dispatch = useDispatch();
@@ -33,17 +34,20 @@ export const Request = () => {
   const handleDeleteClick = (id: string) => {
     dispatch(uploadRequestDeleteAction(id));
   };
-  const handleUploadClick = (request: RequestModel) => {
-    const updatedRequest: RequestModel = {
+  const handleUploadClick = (request: UserExtraModel) => {
+    const updatedRequest: UserExtraModel = {
       ...request,
-      translator: cookiesUsername ?? null,
     };
-    dispatch(uploadRequestEditAction(updatedRequest));
+    dispatch(uploadRequestEditAction(updatedRequest, request.idNumber));
   };
 
   useEffect(() => {
     dispatch(RequestListAction());
   }, [dispatch, RequestAddForm]);
+
+  useEffect(() => {
+    dispatch(RequestListAction());
+  }, []);
 
   useEffect(() => {
     if (isActionOf(result.action, uploadRequestDeleteSuccessReducer)) {

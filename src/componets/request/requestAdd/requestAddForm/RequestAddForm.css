@@ -9,29 +9,33 @@
     -2px 4px 4px #dcdcdc;
   transition: all 0.3s ease-in;
 }
+
 .box.register-box {
   position: fixed;
-  bottom: 20px; /* Mueve la caja a la esquina inferior derecha */
+  bottom: 20px;
+  /* Mueve la caja a la esquina inferior derecha */
   right: 20px;
   width: 60px;
   height: 60px;
   border-radius: 50%;
   background: #648483;
   transition: all 0.3s ease-in;
-  overflow: hidden;
   box-shadow:
     2px 4px 4px #dcdcdc,
     -2px 4px 4px #dcdcdc;
 }
+
 .box .header {
   height: 50px;
   line-height: 50px;
   position: relative;
   color: #4085ae;
 }
+
 .box .closedHeader {
   display: none;
 }
+
 .box .header:before {
   content: "";
   position: absolute;
@@ -42,12 +46,15 @@
   width: 8px;
   background: #b3c6c2;
 }
+
 .box .content {
   padding: 10px;
 }
+
 .box .content {
   padding: 10px;
 }
+
 .box .content .input-box {
   margin-top: 20px;
   margin-bottom: 0px;
@@ -55,6 +62,7 @@
   width: 100%;
   position: relative;
 }
+
 .box .content .input-box input {
   width: 100%;
   border: none;
@@ -66,6 +74,7 @@
   background: transparent;
   font-family: verdana, sans-serif;
 }
+
 .box .content .input-box .inputD {
   width: 100%;
   border: none;
@@ -78,21 +87,24 @@
   resize: none;
   line-height: 1.4;
 }
-.box .content .input-box .inputD:focus + span:first-of-type,
-.box .content .input-box .inputD:not(:placeholder-shown) + span:first-of-type {
+
+.box .content .input-box .inputD:focus+span:first-of-type,
+.box .content .input-box .inputD:not(:placeholder-shown)+span:first-of-type {
   font-size: 0.8em;
   top: -10px;
 }
 
-.box .content .input-box input:focus + span:first-of-type,
-.box .content .input-box input:not(:placeholder-shown) + span:first-of-type {
+.box .content .input-box input:focus+span:first-of-type,
+.box .content .input-box input:not(:placeholder-shown)+span:first-of-type {
   font-size: 0.8em;
   top: -10px;
 }
-.box .content .input-box input:focus ~ span:last-of-type,
-.box .content .input-box input:not(:placeholder-shown) ~ span:last-of-type {
+
+.box .content .input-box input:focus~span:last-of-type,
+.box .content .input-box input:not(:placeholder-shown)~span:last-of-type {
   width: 100%;
 }
+
 .box .content .input-box span:first-of-type {
   color: #ccc;
   position: absolute;
@@ -102,6 +114,7 @@
   pointer-events: none;
   transition: all 0.1s linear;
 }
+
 .box .content .input-box span:last-of-type {
   position: absolute;
   left: 0;
@@ -111,6 +124,7 @@
   background: #1f6b98;
   transition: all 0.2s linear;
 }
+
 .box .content .input-box button {
   width: 70%;
   background: transparent;
@@ -120,6 +134,7 @@
   cursor: pointer;
   border-radius: 8px;
 }
+
 .box .content .input-box .buttone {
   background: transparent;
   border: 1px solid #ccc;
@@ -127,6 +142,16 @@
   color: #ccc;
   cursor: pointer;
   border-radius: 8px;
+}
+
+/* Scroll interno del contenido del modal */
+.modal-scroll-content {
+  max-height: 60vh;
+  /* ajusta según tu preferencia */
+  overflow-y: auto;
+  /* Opcional: bonitos scrollbars para Chrome */
+  scrollbar-width: thin;
+  scrollbar-color: #648483 #a4c4bd;
 }
 
 .box .content .input-box button:hover {
@@ -150,16 +175,20 @@
 .box.register-box .header {
   color: #fff;
 }
+
 .columns {
   display: grid;
-  grid-template-columns: 1fr 1fr; /* Divide el espacio en dos columnas iguales */
-  gap: 15px; /* Espacio opcional entre columnas */
+  grid-template-columns: 1fr 1fr;
+  /* Divide el espacio en dos columnas iguales */
+  gap: 15px;
+  /* Espacio opcional entre columnas */
 }
 
 .box.register-box .header:before {
   background: #fff;
   opacity: 0;
 }
+
 .box.register-box .header h3 {
   position: relative;
   top: -28px;
@@ -171,18 +200,23 @@
 .box.register-box .content .input-box input {
   color: #fff;
 }
+
 .box.register-box .content .input-box .inputD {
   color: #fff;
 }
+
 .box.register-box .content .input-box .buttone {
   width: 20%;
 }
+
 .box.register-box .content .input-box span:last-of-type {
   background: #fff;
 }
+
 .box.register-box:not(.open):hover {
   cursor: pointer;
 }
+
 .box.register-box .close {
   color: #fff;
   font-size: 1.6em;
@@ -192,6 +226,7 @@
   cursor: pointer;
   transition: transform 0.3s ease;
 }
+
 .box.register-box.open {
   display: block;
   top: 50%;
@@ -199,24 +234,29 @@
   right: 50%;
   width: 40%;
   min-width: 400px;
-  height: 450px; /* Ajusta la altura */
+  height: 450px;
+  /* Ajusta la altura */
   transition: all 0.3s ease-in;
 
   transform: translate(-50%, -50%);
   box-shadow: 4px 8px 8px rgba(0, 0, 0, 0.2);
   border-radius: 10px;
 }
+
 .box.register-box.opent {
   display: none;
 }
+
 .box.register-box.open .header:before {
   opacity: 1;
 }
+
 .box.register-box.open .header h3 {
   top: 0;
   left: 0;
   font-size: initial;
 }
+
 .box.register-box.open .close {
   transform: rotate(135deg);
   top: 43px;

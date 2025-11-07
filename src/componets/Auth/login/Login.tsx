@@ -1,43 +1,38 @@
 import "../LoginRegister.css";
-import { Box, TextField } from "@mui/material";
-import Cookies from "js-cookie";
-import { useDispatch, useSelector } from "react-redux";
+import { Box, TextField, CircularProgress } from "@mui/material";
 import { useEffect, useState } from "react";
-import { UserLoginModel } from "../../../core/models/UserModel";
-import { uploadLogInAction } from "./_redux/logInAction";
-import { RootState } from "../../../store/mapStore";
 import { useNavigate } from "react-router-dom";
 import { NotificationManager } from "react-notifications";
-import { isActionOf } from "../../../core/redux/actions";
-import {
-  uploadLogInErrorReducer,
-  uploadLogInSuccessReducer,
-} from "./_redux/logInReducer";
+import { useAuth } from "../../../core/hooks/useAuth";
 
 export const LogIn = () => {
-  const dispatch = useDispatch();
-  const result = useSelector((state: RootState) => state.login.result);
-  const navigate = useNavigate(); // Usa useNavigate para manejar la navegación
+  const { login, error, loading, user } = useAuth();
+  const navigate = useNavigate();
 
-  const [user, setUser] = useState<UserLoginModel>({
-    username: "",
-    password: "",
-  });
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
 
   useEffect(() => {
-    if (isActionOf(result.action, uploadLogInSuccessReducer)) {
-      Cookies.set("token", result.token ?? "NADA", { expires: 7 });
-      Cookies.set("username", result.username ?? "NADA", { expires: 7 });
+    if (user) {
       navigate("/request");
     }
-    if (isActionOf(result.action, uploadLogInErrorReducer)) {
-      NotificationManager.error(result.messageUser, "Error", 3000);
-    }
-  }, [dispatch, result]);
+  }, [user, navigate]);
 
-  const handleLoginClick = () => {
-    dispatch(uploadLogInAction(user));
+  useEffect(() => {
+    if (error) {
+      NotificationManager.error(error, "Error", 3000);
+    }
+  }, [error]);
+
+  const handleLoginClick = async () => {
+    try {
+      await login(email, password);
+      NotificationManager.success("Bienvenido", "Éxito", 3000);
+    } catch (e) {
+      // El error lo maneja el context
+    }
   };
+
   return (
     <Box className="login-box">
       <Box className="header">
@@ -46,20 +41,15 @@ export const LogIn = () => {
       <Box className="content">
         <Box className="input-box">
           <TextField
-            label="Username"
+            label="Email"
             variant="standard"
             className="textfield-container"
-            type="text"
+            type="email"
             placeholder=" "
-            onChange={(event) =>
-              setUser({
-                ...user,
-                username: event.target.value,
-              })
-            }
+            value={email}
+            disabled={loading}
+            onChange={(event) => setEmail(event.target.value)}
           />
-          <span></span>
-          <span></span>
         </Box>
         <Box className="input-box">
           <TextField
@@ -68,19 +58,18 @@ export const LogIn = () => {
             className="textfield-container"
             type="password"
             placeholder=" "
-            onChange={(event) =>
-              setUser({
-                ...user,
-                password: event.target.value,
-              })
-            }
+            value={password}
+            disabled={loading}
+            onChange={(event) => setPassword(event.target.value)}
           />
-          <span></span>
-          <span></span>
         </Box>
         <Box className="input-box">
-          <button onClick={handleLoginClick} className="buttone">
-            SIGN IN
+          <button
+            onClick={handleLoginClick}
+            className="buttone"
+            disabled={loading}
+          >
+            {loading ? <CircularProgress size={20} /> : "SIGN IN"}
           </button>
           <Box>
             <a>Forgot your password?</a>

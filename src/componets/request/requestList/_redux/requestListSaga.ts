@@ -12,13 +12,15 @@ import { AxiosResponse } from "axios";
 import { RequestListActionType } from "./requestListAction";
 import { RequestService } from "../../../../core/service/RequestService";
 import { RequestModel } from "../../../../core/models/RequestModel";
+import { UserExtraModel } from "../../../../core/models/UserExtramodel";
 
 const RequestListService = RequestService.getInstance(); //services than you did
 
 type requestListAction = {
   type: string;
   payload: {
-    requestList: Array<RequestModel>; //as a RequestListModel
+    requestList: Array<UserExtraModel
+    >; //as a RequestListModel
   };
 };
 
@@ -28,9 +30,11 @@ export function* resetrequestListSaga(action: any) {
 export function* requestListNewSaga(action: requestListAction) {
   yield put(RequestListReducer(action.payload.requestList));
   try {
-    const response: AxiosResponse<Array<RequestModel>> =
+    const response: AxiosResponse<Array<any>> =
       yield RequestListService.getRequestS();
-    yield put(RequestListSuccessReducer(response.data));
+    // console.log(response);
+
+    yield put(RequestListSuccessReducer(response.data.content));
   } catch (ex) {
     yield put(RequestListErrorReducer(ex));
     console.log("ERROR:");

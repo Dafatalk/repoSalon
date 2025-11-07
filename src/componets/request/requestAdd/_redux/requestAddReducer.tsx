@@ -1,11 +1,11 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { RequestModel } from "../../../../core/models/RequestModel";
 import { ResultModel } from "../../../../core/redux/resultModel";
+import { UserExtraModel } from "../../../../core/models/UserExtramodel";
 
 export const REQUEST_NEW_REDUCER_NAME = "requestNewReducer";
 
 export interface NewRequestReducerModel {
-  newRequest: RequestModel;
+  newRequest: UserExtraModel;
   result: ResultModel;
 }
 

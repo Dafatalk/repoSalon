@@ -1,9 +1,6 @@
 import { useDispatch, useSelector } from "react-redux";
-import { RootState } from "../../../store/mapStore";
-import { closeRegister, openRegister } from "../_redux/loginRegisterReducer";
 import "../LoginRegister.css";
 import { UserModel } from "../../../core/models/UserModel";
-import { uploadSinginAction } from "./_redux/singInAction";
 import { useEffect, useState } from "react";
 import { DemoContainer } from "@mui/x-date-pickers/internals/demo";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
@@ -17,19 +14,19 @@ import {
   MenuItem,
   Select,
   TextField,
+  CircularProgress,
 } from "@mui/material";
 import dayjs, { Dayjs } from "dayjs";
-import { isActionOf } from "../../../core/redux/actions";
-import {
-  uploadsinginErrorReducer,
-  uploadsinginSuccessReducer,
-} from "./_redux/singInReducer";
 import { NotificationManager } from "react-notifications";
+import { useAuth } from "../../../core/hooks/useAuth";
+import { RootState } from "../../../store/mapStore";
+import { closeRegister, openRegister } from "../_redux/loginRegisterReducer";
 
-export const Singin = () => {
+export const SignIn = () => {
   const minDate = dayjs().year(2014);
   const dispatch = useDispatch();
-  const result = useSelector((state: RootState) => state.singin.result);
+  const { register, error, loading } = useAuth();
+
   const [emptyInput, setEmptyInput] = useState({
     name: false,
     lastName: false,
@@ -41,7 +38,7 @@ export const Singin = () => {
     phoneNumber: false,
     birthDate: false,
     role: false,
-  }); // Estado para el error
+  });
 
   const [user, setUser] = useState<UserModel>({
     name: "",
@@ -69,21 +66,41 @@ export const Singin = () => {
     e.stopPropagation();
     dispatch(openRegister());
   };
-  const handleRegisterClick = () => {
-    dispatch(uploadSinginAction(user));
-  };
 
-  // const isUserEmpty = () => {
-  //   return Object.values(user).some((value) => !value);
-  // };
-
-  useEffect(() => {
+  const handleRegisterClick = async () => {
+    // Validar campos vacíos
     const newValidationState: Record<keyof UserModel, boolean> = {
       ...emptyInput,
     };
-    if (isActionOf(result.action, uploadsinginSuccessReducer)) {
-      NotificationManager.success(result.messageUser, "success", 3000);
+
+    let hasEmptyFields = false;
+
+    for (const key of Object.keys(user) as Array<keyof UserModel>) {
+      if (key === "birthDate") {
+        newValidationState[key] = isNaN(user.birthDate.getTime());
+        if (newValidationState[key]) hasEmptyFields = true;
+      } else {
+        const isEmpty =
+          user[key as keyof Omit<UserModel, "birthDate">]
+            .toString()
+            .trim() === "";
+        newValidationState[key] = isEmpty;
+        if (isEmpty) hasEmptyFields = true;
+      }
+    }
+
+    if (hasEmptyFields) {
+      setEmptyInput(newValidationState);
+      NotificationManager.error("Por favor completa todos los campos", "Error", 3000);
+      return;
+    }
+
+    try {
+      await register(user);
+      NotificationManager.success("Registro exitoso", "Éxito", 3000);
       dispatch(closeRegister());
+
+      // Limpiar formulario
       setUser({
         name: "",
         lastName: "",
@@ -96,6 +113,7 @@ export const Singin = () => {
         birthDate: new Date(),
         role: "USER",
       });
+
       setEmptyInput({
         birthDate: false,
         documentNumber: false,
@@ -108,26 +126,17 @@ export const Singin = () => {
         role: false,
         username: false,
       });
+    } catch (err) {
+      // El error ya se muestra en el useEffect
     }
-    if (isActionOf(result.action, uploadsinginErrorReducer)) {
-      if (Object.values(user).some((value) => !value)) {
-        NotificationManager.error("fill out all fields", "Error", 3000);
-        for (const key of Object.keys(user) as Array<keyof UserModel>) {
-          if (key === "birthDate") {
-            newValidationState[key] = isNaN(user.birthDate.getTime());
-          } else {
-            newValidationState[key] =
-              user[key as keyof Omit<UserModel, "birthDate">]
-                .toString()
-                .trim() === "";
-          }
-        }
-        setEmptyInput(newValidationState);
-      } else {
-        NotificationManager.error(result.messageUser, "Error", 3000);
-      }
+  };
+
+  // Mostrar errores
+  useEffect(() => {
+    if (error) {
+      NotificationManager.error(error, "Error", 3000);
     }
-  }, [dispatch, result]);
+  }, [error]);
 
   return (
     <>
@@ -152,6 +161,7 @@ export const Singin = () => {
                 type="text"
                 placeholder=" "
                 value={user.name}
+                disabled={loading}
                 onChange={(event) =>
                   setUser({
                     ...user,
@@ -169,6 +179,7 @@ export const Singin = () => {
                 type="text"
                 value={user.lastName}
                 placeholder=" "
+                disabled={loading}
                 onChange={(event) =>
                   setUser({
                     ...user,
@@ -183,9 +194,10 @@ export const Singin = () => {
                 label="Email"
                 variant="standard"
                 className="textfield-container"
-                type="text"
+                type="email"
                 value={user.email}
                 placeholder=" "
+                disabled={loading}
                 onChange={(event) =>
                   setUser({
                     ...user,
@@ -203,6 +215,7 @@ export const Singin = () => {
                 type="text"
                 value={user.username}
                 placeholder=" "
+                disabled={loading}
                 onChange={(event) =>
                   setUser({
                     ...user,
@@ -215,31 +228,28 @@ export const Singin = () => {
               <FormControl
                 error={emptyInput.documentType}
                 variant="standard"
+                disabled={loading}
                 sx={{
                   minWidth: 130,
-                  "& .MuiInputLabel-root": { color: "#ccc" }, // Color del label
-                  "& .MuiInputBase-root:before": { borderBottomColor: "#ccc" }, // Línea inferior del input
+                  "& .MuiInputLabel-root": { color: "#ccc" },
+                  "& .MuiInputBase-root:before": { borderBottomColor: "#ccc" },
                   "& .MuiInputBase-root:hover:not(.Mui-disabled):before": {
                     borderBottomColor: "#ccc",
-                  }, // Línea inferior cuando se pasa el mouse
+                  },
                   "& .MuiSelect-root": { color: "#ccc " },
                   "& .css-j218zi-MuiInputBase-root-MuiInput-root-MuiSelect-root::after":
                     { borderBottom: "2px solid #fff" },
                   "& label+.css-j218zi-MuiInputBase-root-MuiInput-root-MuiSelect-root":
                     { marginTop: "16px", color: "white" },
-                  "& .MuiSelect-icon": { display: "none" }, // Oculta la flecha del select
+                  "& .MuiSelect-icon": { display: "none" },
                 }}
               >
-                <InputLabel
-                  sx={{ fontSize: "0.9em" }}
-                  id="demo-simple-select-standard-label"
-                >
+                <InputLabel sx={{ fontSize: "0.9em" }}>
                   Document Type
                 </InputLabel>
                 <Select
-                  id="demo-simple-select-standard"
                   value={user.documentType}
-                  label="Origin Language"
+                  label="Document Type"
                   onChange={(event) =>
                     setUser({
                       ...user,
@@ -263,6 +273,7 @@ export const Singin = () => {
                 type="text"
                 placeholder=" "
                 value={user.documentNumber}
+                disabled={loading}
                 onChange={(event) =>
                   setUser({
                     ...user,
@@ -280,6 +291,7 @@ export const Singin = () => {
                 type="text"
                 placeholder=" "
                 value={user.phoneNumber}
+                disabled={loading}
                 onChange={(event) =>
                   setUser({
                     ...user,
@@ -297,6 +309,7 @@ export const Singin = () => {
                 id="password"
                 type="password"
                 placeholder=" "
+                disabled={loading}
                 onChange={(event) =>
                   setUser({
                     ...user,
@@ -304,8 +317,6 @@ export const Singin = () => {
                   })
                 }
               />
-              {/* <span></span>
-              <span></span> */}
             </Box>
           </Box>
           <Box>
@@ -314,13 +325,14 @@ export const Singin = () => {
                 sx={{
                   display: "flex",
                   justifyContent: "center",
-                  width: "100%", // Asegura que tome todo el ancho del contenedor
+                  width: "100%",
                 }}
                 components={["DatePicker"]}
               >
                 <DatePicker
                   label="Fecha de nacimiento"
                   maxDate={minDate}
+                  disabled={loading}
                   onChange={(newValue: Dayjs | null) => {
                     if (newValue) {
                       setUser({
@@ -339,25 +351,22 @@ export const Singin = () => {
                         borderBottom: "1px solid #ccc",
                       },
                       "&:hover fieldset": {
-                        borderColor: "transparent", // Evita el borde en hover
+                        borderColor: "transparent",
                         borderBottom: "1px solid #ccc",
                       },
                       "&.Mui-focused fieldset": {
-                        borderColor: "transparent", // Evita el borde en foco
+                        borderColor: "transparent",
                       },
                       "& .MuiInputBase-input": {
-                        color: "#ffff", // Color del texto
-                        backgroundColor: "transparent", // Color de fondo
+                        color: "#ffff",
+                        backgroundColor: "transparent",
                       },
                     },
                     "& .MuiInputLabel-root": {
-                      color: "#ccc", // Cambia el color de la etiqueta
+                      color: "#ccc",
                     },
                     "& .MuiIconButton-root": {
-                      color: "#ccc", // Cambia el color del icono
-                    },
-                    " .MuiStack-root css-10o2lyd-MuiStack-root": {
-                      flexDirection: "column",
+                      color: "#ccc",
                     },
                   }}
                 />
@@ -367,14 +376,13 @@ export const Singin = () => {
 
           <Box className="input-box">
             <Button
-              onClick={() => {
-                handleRegisterClick();
-              }}
+              onClick={handleRegisterClick}
               size="small"
               className="buttne"
               type="button"
+              disabled={loading}
             >
-              SING UP
+              {loading ? <CircularProgress size={20} /> : "SIGN UP"}
             </Button>
           </Box>
         </Box>

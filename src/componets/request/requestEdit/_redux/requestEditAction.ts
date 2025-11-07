@@ -6,9 +6,10 @@ export enum RequestEditActionType {
 }
 
 const requestEditActions = {
-  uploadRequestEditAction: (requestEdit: RequestModel) => ({
+  uploadRequestEditAction: (requestEdit: RequestModel, id: string) => ({
     type: RequestEditActionType.UPLOAD_REQUEST_EDIT_ACTION,
     payload: { requestEdit },
+    id: id,
   }),
   resetAction: () => ({
     type: RequestEditActionType.RESET_ACTION,

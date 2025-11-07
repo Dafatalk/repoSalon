@@ -1,11 +1,11 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { RequestModel } from "../../../../../core/models/RequestModel";
+import { UserExtraModel } from "../../../../../core/models/UserExtramodel";
 
 export const TOGGLE_EDIT_FORM_REDUCER_NAME = "toggleEditFormReducer";
 
 interface EditFormState {
   isEditFormOpen: boolean;
-  requestData: RequestModel | null;
+  requestData: UserExtraModel | null;
 }
 
 export const toggleEditFormSlice = createSlice({
@@ -15,7 +15,8 @@ export const toggleEditFormSlice = createSlice({
     requestData: null,
   } as EditFormState,
   reducers: {
-    openEditForm: (state, action: PayloadAction<RequestModel>) => {
+    openEditForm: (state, action: PayloadAction<UserExtraModel>) => {
+      console.log("EN EL REDUCER", action.payload);
       state.isEditFormOpen = true;
       state.requestData = action.payload; // Guardamos los datos de la solicitud
     },

@@ -8,15 +8,16 @@ import {
 import { AxiosResponse } from "axios";
 import { RequestEditActionType } from "./requestEditAction";
 import { RequestService } from "../../../../core/service/RequestService";
-import { RequestModel } from "../../../../core/models/RequestModel";
+import { UserExtraModel } from "../../../../core/models/UserExtramodel";
 
 const RequestEditService = RequestService.getInstance();
 
 type requestEditAction = {
   type: string;
   payload: {
-    requestEdit: RequestModel;
+    requestEdit: UserExtraModel;
   };
+  id: string
 };
 
 export function* resetrequestEditSaga(action: any) {
@@ -25,8 +26,9 @@ export function* resetrequestEditSaga(action: any) {
 export function* uploadrequestEditNewSaga(action: requestEditAction) {
   yield put(uploadRequestEditReducer(action.payload.requestEdit));
   try {
-    const response: AxiosResponse<RequestModel> =
-      yield RequestEditService.editRequest(action.payload.requestEdit);
+    console.log("Saga ID:", action.id);
+    const response: AxiosResponse<any> =
+      yield RequestEditService.editRequest(action.payload.requestEdit, action.id);
     yield put(uploadRequestEditSuccessReducer(response.data));
   } catch (ex) {
     yield put(uploadRequestEditErrorReducer(ex));

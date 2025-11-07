@@ -9,13 +9,14 @@ import {
 } from "./requestAddReducer";
 import { AxiosResponse } from "axios";
 import { RequestAddActionType } from "./requestAddAction";
+import { UserExtraModel } from "../../../../core/models/UserExtramodel";
 
 const requestService = RequestService.getInstance();
 
 type RequestAddAction = {
   type: string;
   payload: {
-    newRequest: RequestModel;
+    newRequest: UserExtraModel;
   };
 };
 
@@ -25,8 +26,10 @@ export function* resetRequestSaga(action: any) {
 export function* uploadRequestNewSaga(action: RequestAddAction) {
   yield put(uploadRequestReducer(action.payload));
   try {
-    const response: AxiosResponse<RequestModel> =
+    const response: AxiosResponse<any> =
       yield requestService.saveRequest(action.payload.newRequest);
+    console.log(response);
+
     yield put(uploadRequestSuccessReducer(response.data));
   } catch (ex) {
     yield put(uploadRequestErrorReducer(ex));
