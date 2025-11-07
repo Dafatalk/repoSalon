@@ -14,6 +14,7 @@ import MenuItem from "@mui/material/MenuItem";
 import Logo from "../../assets/logo.png"; // Sube dos niveles para acceder a assets
 import { Link, useNavigate } from "react-router-dom";
 import Cookies from "js-cookie";
+import { useAuth } from "../../core/hooks/useAuth";
 
 const pages = ["Request"];
 const settings = ["Logout"];
@@ -27,6 +28,7 @@ function ResponsiveAppBar() {
   const [anchorElUser, setAnchorElUser] = React.useState<null | HTMLElement>(
     null
   );
+  const { logout } = useAuth();
 
   const handleOpenNavMenu = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorElNav(event.currentTarget);
@@ -40,6 +42,7 @@ function ResponsiveAppBar() {
   };
 
   const handleCloseUserMenu = () => {
+    logout();
     setAnchorElUser(null);
     Cookies.remove("username");
     Cookies.remove("token");

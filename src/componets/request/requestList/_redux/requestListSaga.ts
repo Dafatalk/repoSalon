@@ -33,7 +33,7 @@ export function* requestListNewSaga(action: requestListAction) {
     const response: AxiosResponse<Array<any>> =
       yield RequestListService.getRequestS();
     // console.log(response);
-
+    //@ts-ignore
     yield put(RequestListSuccessReducer(response.data.content));
   } catch (ex) {
     yield put(RequestListErrorReducer(ex));

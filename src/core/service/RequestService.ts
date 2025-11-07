@@ -17,7 +17,7 @@ export class RequestService {
   }
   private saveRequestEndPoint = `${this.PAHT_URI}`;
   private getRequestEndPoint = `${this.PAHT_URI}/filter/0/20`;
-  private deletRequestEndPoint = `${this.PAHT_URI}/delete`;
+  private deletRequestEndPoint = `${this.PAHT_URI}/`;
   private editRequestEndPoint = `${this.PAHT_URI}`;
 
   public saveRequest(
