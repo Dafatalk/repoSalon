@@ -12,10 +12,11 @@ import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "../../../../store/mapStore";
 import { closeNewRequest } from "./_redux/addFormReducer";
 import { useEffect, useState } from "react";
-import { uploadRequestAction } from "../_redux/requestAddAction";
+import { resetAction, uploadRequestAction } from "../_redux/requestAddAction";
 import { RequestListAction } from "../../requestList/_redux/requestListAction";
 import { isActionOf } from "../../../../core/redux/actions";
 import {
+  REQUEST_NEW_REDUCER_NAME,
   uploadRequestErrorReducer,
   uploadRequestSuccessReducer,
 } from "../_redux/requestAddReducer";
@@ -60,7 +61,14 @@ export const RequestAddForm = () => {
     }
     dispatch(uploadRequestAction(user));
   };
+  useEffect(() => {
+    if (isActionOf(result.action, uploadRequestErrorReducer)) {
 
+      NotificationManager.error(result.messageUser);
+
+      dispatch(resetAction());
+    }
+  }, [result]);
   useEffect(() => {
     if (isActionOf(result.action, uploadRequestSuccessReducer)) {
       dispatch(RequestListAction());

@@ -39,16 +39,17 @@ export const requestAddSlice = createSlice({
         result: {
           action,
           error: false,
-          messageUser: "The request was uploaded succesfully",
+          messageUser: "El usuario se guardó correctamente",
         },
       }) as NewRequestReducerModel,
     uploadRequestErrorReducer: (state, action) =>
-      ({
+      (console.log("ESTE ES EL REDUCER", action.payload)
+        , {
         ...state,
         result: {
           action,
           error: true,
-          messageUser: action.payload.response.data,
+          messageUser: action.payload.messageUser,
         },
       }) as NewRequestReducerModel,
   },

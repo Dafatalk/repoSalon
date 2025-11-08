@@ -12,7 +12,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "../../../../store/mapStore";
 import { useEffect, useState } from "react";
 import { closeEditForm } from "./_redux/EditFormReducer";
-import { uploadRequestEditAction } from "../_redux/requestEditAction";
+import { resetAction, uploadRequestEditAction } from "../_redux/requestEditAction";
 import { RequestListAction } from "../../requestList/_redux/requestListAction";
 import Cookies from "js-cookie";
 import { NotificationManager } from "react-notifications";
@@ -65,7 +65,14 @@ export const RequestEditForm = () => {
   });
 
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
+  // useEffect(() => {
+  //   if (isActionOf(result.action, uploadRequestEditErrorReducer)) {
 
+  //     NotificationManager.error(result.messageUser);
+
+  //     dispatch(resetAction());
+  //   }
+  // }, [result]);
   const validate = (): boolean => {
     const err: { [key: string]: string } = {};
     if (!user.idType) err.idType = "Selecciona tipo de documento";

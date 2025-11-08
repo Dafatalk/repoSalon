@@ -17,19 +17,19 @@ export class RequestService {
   }
   private saveRequestEndPoint = `${this.PAHT_URI}`;
   private getRequestEndPoint = `${this.PAHT_URI}/filter/0/20`;
-  private deletRequestEndPoint = `${this.PAHT_URI}/`;
+  private deletRequestEndPoint = `${this.PAHT_URI}`;
   private editRequestEndPoint = `${this.PAHT_URI}`;
 
   public saveRequest(
     request: UserExtraModel
-  ): Promise<AxiosResponse<any>> {
+  ): Promise<AxiosResponse<UserExtraModel>> {
     try {
 
       return axios.post<UserExtraModel>(this.saveRequestEndPoint, request, {
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error(error);
-      throw error;
+      return Promise.reject(error.response?.data || error.message || error);
     }
   }
 
@@ -73,9 +73,9 @@ export class RequestService {
           Authorization: `Bearer ${token}`,
         },
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error(error);
-      throw error;
+      return Promise.reject(error.response?.data || error.message || error);
     }
   }
 }

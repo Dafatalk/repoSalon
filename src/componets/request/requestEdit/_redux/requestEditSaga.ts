@@ -30,9 +30,15 @@ export function* uploadrequestEditNewSaga(action: requestEditAction) {
     const response: AxiosResponse<any> =
       yield RequestEditService.editRequest(action.payload.requestEdit, action.id);
     yield put(uploadRequestEditSuccessReducer(response.data));
-  } catch (ex) {
-    yield put(uploadRequestEditErrorReducer(ex));
-    console.log("ERROR:" + ex);
+  } catch (ex: any) {
+    let message = "Ha ocurrido un error inesperado";
+    if (ex.response && ex.response.data && ex.response.data.error) {
+      message = ex.response.data.error; // El mensaje del backend directo
+    } else if (ex.message) {
+      message = ex.message;
+    }
+    yield put(uploadRequestEditErrorReducer({ error: true, messageUser: message }));
+
   }
 }
 

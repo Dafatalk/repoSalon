@@ -31,8 +31,14 @@ export function* uploadRequestNewSaga(action: RequestAddAction) {
     console.log(response);
 
     yield put(uploadRequestSuccessReducer(response.data));
-  } catch (ex) {
-    yield put(uploadRequestErrorReducer(ex));
+  } catch (ex: any) {
+    let message = "Ha ocurrido un error inesperado";
+    if (ex.response && ex.response.data && ex.response.data.error) {
+      message = ex.response.data.error; // El mensaje del backend directo
+    } else if (ex.message) {
+      message = ex.message;
+    }
+    yield put(uploadRequestErrorReducer({ error: true, messageUser: message }));
   }
 }
 

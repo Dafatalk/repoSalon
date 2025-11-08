@@ -39,7 +39,7 @@ const requestDeleteSlice = createSlice({
         result: {
           action,
           error: false,
-          messageUser: "The request was deleted succesfully",
+          messageUser: "El usuario se eliminó correctamente",
         },
       }) as RequestDeleteReducerModel,
     uploadRequestDeleteErrorReducer: (state, action) =>

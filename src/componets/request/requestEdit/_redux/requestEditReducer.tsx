@@ -1,11 +1,12 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { RequestModel } from "../../../../core/models/RequestModel";
 import { ResultModel } from "../../../../core/redux/resultModel";
+import { UserExtraModel } from "../../../../core/models/UserExtramodel";
 
 export const REQUEST_EDIT_REDUCER_NAME = "requestEditReducer";
 
 export interface RequestEditReducerModel {
-  requestEdit: RequestModel;
+  requestEdit: UserExtraModel;
   result: ResultModel;
 }
 
@@ -39,7 +40,7 @@ export const requestEditSlice = createSlice({
         result: {
           action,
           error: false,
-          messageUser: "The request was edited succesfully",
+          messageUser: "El usuario se editó correctamente",
         },
       }) as RequestEditReducerModel,
     uploadRequestEditErrorReducer: (state, action) =>
@@ -48,7 +49,7 @@ export const requestEditSlice = createSlice({
         result: {
           action,
           error: true,
-          messageUser: action.payload.response.data,
+          messageUser: action.payload.messageUser,
         },
       }) as RequestEditReducerModel,
   },
