@@ -23,6 +23,7 @@ import { getActualEmail, isUserAdmin } from "../../core/utils/FireBaseTools";
 import { ParkingModel } from "../../core/models/ParkingModel";
 import { parkStatusEditErrorReducer, parkStatusEditSuccessReducer } from "./requestEdit/_redux/requestEditReducer";
 import { useNavigate } from "react-router-dom";
+import { getUserStatusSuccessReducer } from "./requestList/_redux/requestListReducer";
 
 export const Request = () => {
   const dispatch = useDispatch();
@@ -37,8 +38,13 @@ export const Request = () => {
   const carData = useSelector(
     (state: RootState) => state.requestNew.CarData
   );
+
   const result = useSelector((state: RootState) => state.deletRequest.result);
   const resultOfSelect = useSelector((state: RootState) => state.editRequest.result);
+  const resultOfList = useSelector((state: RootState) => state.listRequest.result);
+  const parkingUserArray = useSelector((state: RootState) => state.listRequest.userStatus);
+  const parkingUser = Array.isArray(parkingUserArray) ? parkingUserArray[0] : undefined;
+
   const handleDeleteClick = (id: string) => {
     dispatch(uploadRequestDeleteAction(id));
   };
@@ -95,15 +101,27 @@ export const Request = () => {
 
   useEffect(() => {
     if (isActionOf(resultOfSelect.action, parkStatusEditSuccessReducer)) {
-      NotificationManager.success(resultOfSelect.messageUser, "success", 3000);
       navigate("/parking-data");
+      NotificationManager.success(resultOfSelect.messageUser, "success", 3000);
       dispatch(resetAction())
+      navigate("/parking-data");
+
     }
 
     if (isActionOf(resultOfSelect.action, parkStatusEditErrorReducer)) {
       NotificationManager.error(resultOfSelect.error, "error", 3000);
     }
   }, [resultOfSelect]);
+
+  useEffect(() => {
+    if (isActionOf(resultOfList.action, getUserStatusSuccessReducer)) {
+      if (parkingUser) {
+        navigate("/parking-data");
+
+      }
+    }
+
+  }, [resultOfList]);
   return (
     <>
       <section className="page-contain">

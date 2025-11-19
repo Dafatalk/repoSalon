@@ -10,8 +10,8 @@ export const ProtectedLanding = () => {
     const dispatch = useDispatch();
     const navigate = useNavigate();
     const parkingUserArray = useSelector((state: RootState) => state.listRequest.userStatus);
-    const parking = useSelector((state: RootState) => state.listRequest.parking);
     const parkingUser = Array.isArray(parkingUserArray) ? parkingUserArray[0] : undefined;
+    const parking = useSelector((state: RootState) => state.listRequest.parking);
 
     useEffect(() => {
         if (parkingUser) {
