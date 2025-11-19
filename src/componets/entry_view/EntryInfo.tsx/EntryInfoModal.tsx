@@ -21,7 +21,7 @@ const tipos = [
 
 const validationSchema = Yup.object({
     placa: Yup.string()
-        .matches(/^[A-Z]{3}\d{3}$/, "Placa inválida, formato esperado: XXX-999")
+        .matches(/^[A-Z]{3}\d{3}$/, "Placa inválida, formato esperado: XXX999")
         .required("Placa requerida"),
     tipoVehiculo: Yup.string().required("Selecciona un tipo de vehículo"),
     ciudadUsuario: Yup.string().required("Ciudad requerida"),
