@@ -1,16 +1,15 @@
 import { Box, Button, Card, IconButton } from "@mui/material";
 import { RequestEdit } from "./requestEdit/RequestEdit";
 import { RequestList } from "./requestList/RequestList";
-import { RequestEditForm } from "./requestEdit/requestEditForm/RequestEditForm";
+import { ParkingEditForm } from "./requestEdit/requestEditForm/RequestEditForm";
 
 import "./Request.css";
 import { RequestAdd } from "./requestAdd/RequestAdd";
-import { RequestAddForm } from "./requestAdd/requestAddForm/RequestAddForm";
+import { ParkingAddForm } from "./requestAdd/requestAddForm/RequestAddForm";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "../../store/mapStore";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { RequestListAction } from "./requestList/_redux/requestListAction";
-import Cookies from "js-cookie"; // Importar js-cookie para acceder a las cookies
 import DeleteIcon from "@mui/icons-material/Delete";
 import { uploadRequestDeleteAction } from "./requestDelete/_redux/requestDeleteAction";
 import { isActionOf } from "../../core/redux/actions";
@@ -19,9 +18,9 @@ import {
   uploadRequestDeleteErrorReducer,
 } from "./requestDelete/_redux/requestDeleteReducer";
 import { NotificationManager } from "react-notifications";
-import { RequestModel } from "../../core/models/RequestModel";
 import { uploadRequestEditAction } from "./requestEdit/_redux/requestEditAction";
-import { UserExtraModel } from "../../core/models/UserExtramodel";
+import { isUserAdmin } from "../../core/utils/FireBaseTools";
+import { ParkingModel } from "../../core/models/ParkingModel";
 
 export const Request = () => {
   const dispatch = useDispatch();
@@ -30,20 +29,20 @@ export const Request = () => {
     (state: RootState) => state.listRequest.result.list
   );
   const result = useSelector((state: RootState) => state.deletRequest.result);
-  const cookiesUsername = Cookies.get("username");
   const handleDeleteClick = (id: string) => {
     dispatch(uploadRequestDeleteAction(id));
   };
-  const handleUploadClick = (request: UserExtraModel) => {
-    const updatedRequest: UserExtraModel = {
+  const handleUploadClick = (request: ParkingModel) => {
+    const updatedRequest: ParkingModel = {
       ...request,
     };
-    dispatch(uploadRequestEditAction(updatedRequest, request.idNumber));
+    dispatch(uploadRequestEditAction(updatedRequest, request?.id || ''));
   };
 
   useEffect(() => {
+
     dispatch(RequestListAction());
-  }, [dispatch, RequestAddForm]);
+  }, [dispatch, ParkingAddForm]);
 
   useEffect(() => {
     dispatch(RequestListAction());
@@ -63,10 +62,10 @@ export const Request = () => {
     <>
       <section className="page-contain">
         {requestList && requestList.length > 0 ? (
-          requestList.map((request) => (
-            <Box key={request.id}>
+          requestList.map((parking) => (
+            <Box key={parking.id}>
               <Card className="data-card">
-                <RequestList request={request} />
+                <RequestList request={parking} />
                 <Box
                   sx={{
                     justifyContent: "flex-end",
@@ -76,11 +75,11 @@ export const Request = () => {
                     left: "30px",
                   }}
                 >
-                  {cookiesUsername === request.creator ? (
+                  {isUserAdmin() ? (
                     <>
-                      <RequestEdit request={request} />
+                      <RequestEdit request={parking} />
                       <IconButton
-                        onClick={() => handleDeleteClick(request.id)}
+                        onClick={() => handleDeleteClick(parking.id)}
                         sx={{
                           "&:hover": {
                             color: "rgb(232, 46, 46)",
@@ -93,12 +92,12 @@ export const Request = () => {
                     </>
                   ) : (
                     <>
-                      {request.translator == null ? (
-                        <Button onClick={() => handleUploadClick(request)}>
-                          take the job
+                      {parking.translator == null ? (
+                        <Button onClick={() => handleUploadClick(parking)}>
+                          Tomar parqueadero
                         </Button>
                       ) : (
-                        <h4>the job was taken by {request.translator}</h4>
+                        <h4>the job was taken by {parking.translator}</h4>
                       )}
                     </>
                   )}
@@ -110,9 +109,10 @@ export const Request = () => {
           <h1>No requests found.</h1>
         )}
       </section>
-      <RequestEditForm></RequestEditForm>
-      <RequestAddForm></RequestAddForm>
-      <RequestAdd></RequestAdd>
+      {isUserAdmin() &&
+        <><ParkingEditForm></ParkingEditForm><ParkingAddForm></ParkingAddForm><RequestAdd></RequestAdd></>
+      }
+
     </>
   );
 };

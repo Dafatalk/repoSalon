@@ -15,12 +15,15 @@ import Logo from "../../assets/logo.png"; // Sube dos niveles para acceder a ass
 import { Link, useNavigate } from "react-router-dom";
 import Cookies from "js-cookie";
 import { useAuth } from "../../core/hooks/useAuth";
+import { useDispatch } from "react-redux";
+import { resetAction } from "../request/requestAdd/_redux/requestAddAction";
 
 const pages = ["Request"];
 const settings = ["Logout"];
 
 function ResponsiveAppBar() {
   const navigate = useNavigate(); // Usa useNavigate para manejar la navegación
+  const dispatch = useDispatch();
 
   const [anchorElNav, setAnchorElNav] = React.useState<null | HTMLElement>(
     null
@@ -44,8 +47,8 @@ function ResponsiveAppBar() {
   const handleCloseUserMenu = () => {
     logout();
     setAnchorElUser(null);
-    Cookies.remove("username");
-    Cookies.remove("token");
+    dispatch(resetAction());
+
     navigate("/");
   };
 

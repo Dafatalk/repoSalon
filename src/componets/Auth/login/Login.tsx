@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { NotificationManager } from "react-notifications";
 import { useAuth } from "../../../core/hooks/useAuth";
+import { isUserAdmin } from "../../../core/utils/FireBaseTools";
 
 export const LogIn = () => {
   const { login, error, loading, user } = useAuth();
@@ -12,12 +13,9 @@ export const LogIn = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  useEffect(() => {
-    if (user) {
-      navigate("/request");
-    }
-  }, [user, navigate]);
+  // useEffect(() => {
 
+  // }, [user, navigate]);
   useEffect(() => {
     if (error) {
       NotificationManager.error(error, "Error", 3000);
@@ -28,6 +26,13 @@ export const LogIn = () => {
     try {
       await login(email, password);
       NotificationManager.success("Bienvenido", "Éxito", 3000);
+      {
+        if (isUserAdmin()) {
+          navigate("/request");
+        } else {
+          navigate("/parking-data");
+        }
+      }
     } catch (e) {
       // El error lo maneja el context
     }

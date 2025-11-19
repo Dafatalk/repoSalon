@@ -1,5 +1,5 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { UserExtraModel } from "../../../../../core/models/UserExtramodel";
+import { UserExtraModel } from "../../../../../core/models/UserExtraModel";
 
 export const TOGGLE_EDIT_FORM_REDUCER_NAME = "toggleEditFormReducer";
 

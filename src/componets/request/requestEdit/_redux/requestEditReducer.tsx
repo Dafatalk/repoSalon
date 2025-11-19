@@ -1,7 +1,7 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { RequestModel } from "../../../../core/models/RequestModel";
 import { ResultModel } from "../../../../core/redux/resultModel";
-import { UserExtraModel } from "../../../../core/models/UserExtramodel";
+import { UserExtraModel } from "../../../../core/models/UserExtraModel";
 
 export const REQUEST_EDIT_REDUCER_NAME = "requestEditReducer";
 
@@ -52,6 +52,32 @@ export const requestEditSlice = createSlice({
           messageUser: action.payload.messageUser,
         },
       }) as RequestEditReducerModel,
+    parkStatusEditReducer: (state, action) =>
+      ({
+        ...state,
+        result: {
+          action,
+          error: false,
+        },
+      }) as RequestEditReducerModel,
+    parkStatusEditSuccessReducer: (state, action) =>
+      ({
+        ...state,
+        result: {
+          action,
+          error: false,
+          messageUser: "El parqueadero se seleccionó correctamente",
+        },
+      }) as RequestEditReducerModel,
+    parkStatusEditErrorReducer: (state, action) =>
+      ({
+        ...state,
+        result: {
+          action,
+          error: true,
+          messageUser: action.payload.messageUser,
+        },
+      }) as RequestEditReducerModel,
   },
 });
 
@@ -60,6 +86,9 @@ export const {
   uploadRequestEditErrorReducer,
   uploadRequestEditReducer,
   uploadRequestEditSuccessReducer,
+  parkStatusEditErrorReducer,
+  parkStatusEditReducer,
+  parkStatusEditSuccessReducer
 } = requestEditSlice.actions;
 
 export default requestEditSlice.reducer;

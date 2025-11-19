@@ -1,11 +1,13 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { RequestModel } from "../../../../core/models/RequestModel";
 import { ResultModel } from "../../../../core/redux/resultModel";
+import { ParkingUserModel } from "../../../../core/models/ParkingModel";
 
 export const REQUEST_LIST_REDUCER_NAME = "requestListReducer";
 
 export interface RequestListReducerModel {
   requestList: Array<RequestModel>; //AS A RequestListMODEL
+  userStatus: ParkingUserModel | undefined
   result: ResultModel; //AS A RESULT MODEL
 }
 
@@ -13,6 +15,7 @@ export const requestListSlice = createSlice({
   name: REQUEST_LIST_REDUCER_NAME,
   initialState: {
     requestList: {},
+    userStatus: undefined,
     result: {},
   } as RequestListReducerModel,
   reducers: {
@@ -51,7 +54,38 @@ export const requestListSlice = createSlice({
           error: true,
           messageUser: action.payload.response.data.message,
         },
+
       }) as RequestListReducerModel,
+    getUserStatusReducer: (state, action) =>
+      ({
+        ...state,
+        result: {
+          action,
+          error: false,
+        },
+      }) as RequestListReducerModel,
+    getUserStatusSuccessReducer: (state, action) =>
+      ({
+        ...state,
+        userStatus: action.payload,
+        result: {
+          action,
+          error: false,
+          messageUser: "Usuario obtenido correctamente",
+        },
+      }) as RequestListReducerModel,
+    getUserStatusErrorReducer: (state, action) =>
+      ({
+        ...state,
+        result: {
+          action,
+          error: true,
+          messageUser: action.payload.response.data.message,
+        },
+
+      }) as RequestListReducerModel,
+
+
   },
 });
 
@@ -61,6 +95,9 @@ export const {
   RequestListErrorReducer,
   RequestListReducer,
   RequestListSuccessReducer,
+  getUserStatusErrorReducer,
+  getUserStatusReducer,
+  getUserStatusSuccessReducer
 } = requestListSlice.actions;
 
 export default requestListSlice.reducer;

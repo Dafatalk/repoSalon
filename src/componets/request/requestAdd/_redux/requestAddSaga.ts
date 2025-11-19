@@ -1,33 +1,49 @@
 import { all, put, takeEvery } from "redux-saga/effects";
-import { RequestModel } from "../../../../core/models/RequestModel";
-import { RequestService } from "../../../../core/service/RequestService";
 import {
   resetResultReducer,
+  saveCarDAtaReducer,
   uploadRequestErrorReducer,
   uploadRequestReducer,
   uploadRequestSuccessReducer,
 } from "./requestAddReducer";
 import { AxiosResponse } from "axios";
 import { RequestAddActionType } from "./requestAddAction";
-import { UserExtraModel } from "../../../../core/models/UserExtramodel";
+import { UserExtraModel } from "../../../../core/models/UserExtraModel";
+import { ParkingService } from "../../../../core/service/ParkingService";
+import { ParkingCreateModel, ParkingModel } from "../../../../core/models/ParkingModel";
 
-const requestService = RequestService.getInstance();
+const requestService = ParkingService.getInstance();
 
 type RequestAddAction = {
   type: string;
   payload: {
-    newRequest: UserExtraModel;
+    newRequest: ParkingModel;
   };
 };
 
+type SaveDataCarAction = {
+  type: string;
+  payload: {
+    placa: string;
+    tipoCarro: string;
+  };
+};
+
+
 export function* resetRequestSaga(action: any) {
   yield put(resetResultReducer(action));
+}
+
+export function* guardarInfoCarroSaga(action: SaveDataCarAction) {
+  console.log(action.payload);
+
+  yield put(saveCarDAtaReducer(action));
 }
 export function* uploadRequestNewSaga(action: RequestAddAction) {
   yield put(uploadRequestReducer(action.payload));
   try {
     const response: AxiosResponse<any> =
-      yield requestService.saveRequest(action.payload.newRequest);
+      yield requestService.saveParking(action.payload.newRequest);
     console.log(response);
 
     yield put(uploadRequestSuccessReducer(response.data));
@@ -46,5 +62,7 @@ export function* watchRequestNewAsync() {
   yield all([
     takeEvery(RequestAddActionType.RESET_ACTION, resetRequestSaga),
     takeEvery(RequestAddActionType.UPLOAD_REQUEST_ACTION, uploadRequestNewSaga),
+    takeEvery(RequestAddActionType.SAVE_CAR_DATA_ACTION, guardarInfoCarroSaga),
+
   ]);
 }

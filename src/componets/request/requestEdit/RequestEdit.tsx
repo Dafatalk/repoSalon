@@ -1,9 +1,8 @@
 import EditIcon from "@mui/icons-material/Edit";
 import { IconButton } from "@mui/material";
-import { RequestModel } from "../../../core/models/RequestModel";
 import { openEditForm } from "./requestEditForm/_redux/EditFormReducer";
 import { useDispatch } from "react-redux";
-import { UserExtraModel } from "../../../core/models/UserExtramodel";
+import { UserExtraModel } from "../../../core/models/UserExtraModel";
 
 interface requestData {
   request: UserExtraModel;

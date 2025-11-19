@@ -9,8 +9,9 @@ import { AxiosResponse } from "axios";
 import { RequestDeleteActionType } from "./requestDeleteAction";
 import { RequestService } from "../../../../core/service/RequestService";
 import { RequestModel } from "../../../../core/models/RequestModel";
+import { ParkingService } from "../../../../core/service/ParkingService";
 
-const RequestDeleteService = RequestService.getInstance();
+const RequestDeleteService = ParkingService.getInstance();
 
 type requestDeleteAction = {
   type: string;
@@ -26,7 +27,7 @@ export function* uploadrequestDeleteNewSaga(action: requestDeleteAction) {
   yield put(uploadRequestDeleteReducer(action.payload));
   try {
     const response: AxiosResponse<RequestModel> =
-      yield RequestDeleteService.deleteRequest(action.payload);
+      yield RequestDeleteService.deleteParking(action.payload);
     console.log(response);
 
     yield put(uploadRequestDeleteSuccessReducer(response.data));

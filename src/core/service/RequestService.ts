@@ -1,7 +1,7 @@
 import { RequestModel } from "../models/RequestModel";
 import axios, { AxiosResponse } from "axios";
 import Cookies from "js-cookie";
-import { UserExtraModel } from "../models/UserExtramodel";
+import { UserExtraModel } from "../models/UserExtraModel";
 
 export class RequestService {
   private PAHT_URI = "http://localhost:8081/uco-challenge/api/v1/users";
@@ -19,6 +19,8 @@ export class RequestService {
   private getRequestEndPoint = `${this.PAHT_URI}/filter/0/20`;
   private deletRequestEndPoint = `${this.PAHT_URI}`;
   private editRequestEndPoint = `${this.PAHT_URI}`;
+  private editParkingStatusEndPoint = `${this.PAHT_URI}/parkingStatus`;
+
 
   public saveRequest(
     request: UserExtraModel
@@ -73,6 +75,21 @@ export class RequestService {
           Authorization: `Bearer ${token}`,
         },
       });
+    } catch (error: any) {
+      console.error(error);
+      return Promise.reject(error.response?.data || error.message || error);
+    }
+  }
+
+  public editParkingStatus(
+    userName: string, horarioEntrada: Date, id: string
+  ): Promise<AxiosResponse<any>> {
+    try {
+      const body = {
+        userName: userName,
+        horarioEntrada: horarioEntrada
+      }
+      return axios.put<any>(`${this.editParkingStatusEndPoint}/${id}`, body);
     } catch (error: any) {
       console.error(error);
       return Promise.reject(error.response?.data || error.message || error);

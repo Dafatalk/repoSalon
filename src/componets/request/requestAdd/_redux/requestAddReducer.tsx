@@ -1,11 +1,12 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { ResultModel } from "../../../../core/redux/resultModel";
-import { UserExtraModel } from "../../../../core/models/UserExtramodel";
+import { UserExtraModel } from "../../../../core/models/UserExtraModel";
 
 export const REQUEST_NEW_REDUCER_NAME = "requestNewReducer";
 
 export interface NewRequestReducerModel {
   newRequest: UserExtraModel;
+  CarData: { placa: string; tipoCarro: string } | null;
   result: ResultModel;
 }
 
@@ -13,6 +14,7 @@ export const requestAddSlice = createSlice({
   name: REQUEST_NEW_REDUCER_NAME,
   initialState: {
     newRequest: {},
+    CarData: {},
     result: {},
   } as NewRequestReducerModel,
   reducers: {
@@ -20,6 +22,7 @@ export const requestAddSlice = createSlice({
       ({
         ...state,
         newRequest: {},
+        CarData: null,
         result: {
           action,
           error: false,
@@ -42,6 +45,17 @@ export const requestAddSlice = createSlice({
           messageUser: "El usuario se guardó correctamente",
         },
       }) as NewRequestReducerModel,
+    saveCarDAtaReducer: (state, action) =>
+      (console.log("DESDE EL REDUCER", action.payload.payload),
+      {
+        ...state,
+        CarData: { placa: action.payload.payload.placa, tipoCarro: action.payload.payload.tipoCarro },
+        result: {
+          action,
+          error: false,
+          messageUser: "Se guardó la información del carro correctamente",
+        },
+      }) as NewRequestReducerModel,
     uploadRequestErrorReducer: (state, action) =>
       (console.log("ESTE ES EL REDUCER", action.payload)
         , {
@@ -60,6 +74,7 @@ export const {
   uploadRequestErrorReducer,
   uploadRequestReducer,
   uploadRequestSuccessReducer,
+  saveCarDAtaReducer
 } = requestAddSlice.actions;
 
 export default requestAddSlice.reducer;

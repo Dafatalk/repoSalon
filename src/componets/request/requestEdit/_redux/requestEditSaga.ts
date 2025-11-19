@@ -4,18 +4,30 @@ import {
   uploadRequestEditErrorReducer,
   uploadRequestEditReducer,
   uploadRequestEditSuccessReducer,
+  parkStatusEditErrorReducer,
+  parkStatusEditReducer,
+  parkStatusEditSuccessReducer
 } from "./requestEditReducer";
 import { AxiosResponse } from "axios";
 import { RequestEditActionType } from "./requestEditAction";
-import { RequestService } from "../../../../core/service/RequestService";
-import { UserExtraModel } from "../../../../core/models/UserExtramodel";
+import { ParkingService } from "../../../../core/service/ParkingService";
+import { ParkingModel } from "../../../../core/models/ParkingModel";
 
-const RequestEditService = RequestService.getInstance();
+const RequestEditService = ParkingService.getInstance();
 
 type requestEditAction = {
   type: string;
   payload: {
-    requestEdit: UserExtraModel;
+    requestEdit: ParkingModel;
+  };
+  id: string
+};
+
+type parkingStatusAction = {
+  type: string;
+  payload: {
+    username: string;
+    horarioEntrada: Date;
   };
   id: string
 };
@@ -28,7 +40,7 @@ export function* uploadrequestEditNewSaga(action: requestEditAction) {
   try {
     console.log("Saga ID:", action.id);
     const response: AxiosResponse<any> =
-      yield RequestEditService.editRequest(action.payload.requestEdit, action.id);
+      yield RequestEditService.editParking(action.payload.requestEdit, action.id);
     yield put(uploadRequestEditSuccessReducer(response.data));
   } catch (ex: any) {
     let message = "Ha ocurrido un error inesperado";
@@ -42,6 +54,24 @@ export function* uploadrequestEditNewSaga(action: requestEditAction) {
   }
 }
 
+export function* parkingStatusEditNewSaga(action: parkingStatusAction) {
+  yield put(parkStatusEditReducer(action.payload.username));
+  try {
+    console.log("Saga PARKING ID:", action.id);
+    const response: AxiosResponse<any> =
+      yield RequestEditService.editParkingStatus(action.payload.username, action.payload.horarioEntrada, action.id);
+    yield put(parkStatusEditSuccessReducer(response.data));
+  } catch (ex: any) {
+    let message = "Ha ocurrido un error inesperado";
+    if (ex.response && ex.response.data && ex.response.data.error) {
+      message = ex.response.data.error; // El mensaje del backend directo
+    } else if (ex.message) {
+      message = ex.message;
+    }
+    yield put(parkStatusEditErrorReducer({ error: true, messageUser: message }));
+
+  }
+}
 export function* watchrequestEditAsync() {
   yield all([
     takeEvery(RequestEditActionType.RESET_ACTION, resetrequestEditSaga),
