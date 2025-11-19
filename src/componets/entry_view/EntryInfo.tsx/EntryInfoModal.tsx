@@ -21,27 +21,27 @@ const tipos = [
 
 const validationSchema = Yup.object({
     placa: Yup.string()
-        .matches(/^[A-Z]{3}-\d{3}$/, "Placa inválida, formato esperado: XXX-999")
+        .matches(/^[A-Z]{3}\d{3}$/, "Placa inválida, formato esperado: XXX-999")
         .required("Placa requerida"),
     tipoVehiculo: Yup.string().required("Selecciona un tipo de vehículo"),
+    ciudadUsuario: Yup.string().required("Ciudad requerida"),
 });
 
 export const ModalVehiculo: React.FC<ModalVehiculoProps> = ({ open, onClose }) => {
     const dispatch = useDispatch();
     const { logout } = useAuth();
     const navigate = useNavigate();
-    const handleSubmit = (values: { placa: string; tipoVehiculo: string }) => {
-        dispatch(saveCarDataAction(values.placa, values.tipoVehiculo));
+    const handleSubmit = (values: { placa: string; tipoVehiculo: string; ciudadUsuario: string }) => {
+        dispatch(saveCarDataAction(values.placa, values.tipoVehiculo, values.ciudadUsuario));
         onClose();
+        navigate("/parking-data");
+
     };
 
     const handleClose = () => {
-
-        onClose()
-        logout()
+        onClose();
+        logout();
         navigate("/", { replace: true });
-
-
     }
 
     return (
@@ -64,7 +64,7 @@ export const ModalVehiculo: React.FC<ModalVehiculoProps> = ({ open, onClose }) =
                     Ingresa tus datos del vehículo
                 </Typography>
                 <Formik
-                    initialValues={{ placa: "", tipoVehiculo: "" }}
+                    initialValues={{ placa: "", tipoVehiculo: "", ciudadUsuario: "" }}
                     validationSchema={validationSchema}
                     onSubmit={handleSubmit}
                 >
@@ -106,6 +106,22 @@ export const ModalVehiculo: React.FC<ModalVehiculoProps> = ({ open, onClose }) =
                             </Field>
                             <ErrorMessage
                                 name="tipoVehiculo"
+                                render={(msg) => (
+                                    <div style={{ color: "#f44336", fontSize: 13, marginBottom: 12 }}>{msg}</div>
+                                )}
+                            />
+
+                            <Field
+                                as={TextField}
+                                fullWidth
+                                label="Ciudad en la que se encuentra el usuario"
+                                name="ciudadUsuario"
+                                variant="outlined"
+                                margin="dense"
+                                sx={{ background: "#fff", borderRadius: 1, mb: 2 }}
+                            />
+                            <ErrorMessage
+                                name="ciudadUsuario"
                                 render={(msg) => (
                                     <div style={{ color: "#f44336", fontSize: 13, marginBottom: 12 }}>{msg}</div>
                                 )}

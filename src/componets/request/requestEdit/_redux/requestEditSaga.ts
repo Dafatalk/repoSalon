@@ -26,8 +26,9 @@ type requestEditAction = {
 type parkingStatusAction = {
   type: string;
   payload: {
-    username: string;
-    horarioEntrada: Date;
+    mail: string;
+    placa: string,
+    tipoCarro: string
   };
   id: string
 };
@@ -55,11 +56,11 @@ export function* uploadrequestEditNewSaga(action: requestEditAction) {
 }
 
 export function* parkingStatusEditNewSaga(action: parkingStatusAction) {
-  yield put(parkStatusEditReducer(action.payload.username));
+  yield put(parkStatusEditReducer(action.payload));
   try {
     console.log("Saga PARKING ID:", action.id);
     const response: AxiosResponse<any> =
-      yield RequestEditService.editParkingStatus(action.payload.username, action.payload.horarioEntrada, action.id);
+      yield RequestEditService.editParkingStatus(action.payload.mail, action.payload.placa, action.payload.tipoCarro, action.id);
     yield put(parkStatusEditSuccessReducer(response.data));
   } catch (ex: any) {
     let message = "Ha ocurrido un error inesperado";
@@ -75,6 +76,8 @@ export function* parkingStatusEditNewSaga(action: parkingStatusAction) {
 export function* watchrequestEditAsync() {
   yield all([
     takeEvery(RequestEditActionType.RESET_ACTION, resetrequestEditSaga),
+    takeEvery(RequestEditActionType.EDIT_PARKING_STATUS_REQUEST_EDIT_ACTION, parkingStatusEditNewSaga),
+
     takeEvery(
       RequestEditActionType.UPLOAD_REQUEST_EDIT_ACTION,
       uploadrequestEditNewSaga

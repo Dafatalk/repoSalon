@@ -13,9 +13,9 @@ const requestEditActions = {
     payload: { requestEdit },
     id: id,
   }),
-  userEditParkStatusAction: (username: string, id: string, horarioEntrada: Date) => ({
+  userEditParkStatusAction: (mail: string, id: string, placa: string, tipoCarro: string) => ({
     type: RequestEditActionType.EDIT_PARKING_STATUS_REQUEST_EDIT_ACTION,
-    payload: { username, horarioEntrada },
+    payload: { mail, placa, tipoCarro },
     id: id,
   }),
   resetAction: () => ({

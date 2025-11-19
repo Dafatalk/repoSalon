@@ -6,7 +6,7 @@ export const REQUEST_NEW_REDUCER_NAME = "requestNewReducer";
 
 export interface NewRequestReducerModel {
   newRequest: UserExtraModel;
-  CarData: { placa: string; tipoCarro: string } | null;
+  CarData: { placa: string; tipoCarro: string, ciudad: string } | null;
   result: ResultModel;
 }
 
@@ -42,14 +42,14 @@ export const requestAddSlice = createSlice({
         result: {
           action,
           error: false,
-          messageUser: "El usuario se guardó correctamente",
+          messageUser: "El parqueadero se guardó correctamente",
         },
       }) as NewRequestReducerModel,
     saveCarDAtaReducer: (state, action) =>
       (console.log("DESDE EL REDUCER", action.payload.payload),
       {
         ...state,
-        CarData: { placa: action.payload.payload.placa, tipoCarro: action.payload.payload.tipoCarro },
+        CarData: { placa: action.payload.payload.placa, tipoCarro: action.payload.payload.tipoCarro, ciudad: action.payload.payload.ciudad },
         result: {
           action,
           error: false,

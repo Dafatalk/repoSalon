@@ -12,9 +12,9 @@ const requestAddActions = {
     type: RequestAddActionType.UPLOAD_REQUEST_ACTION,
     payload: { newRequest },
   }),
-  saveCarDataAction: (placa: string, tipoCarro: string) => ({
+  saveCarDataAction: (placa: string, tipoCarro: string, ciudad: string) => ({
     type: RequestAddActionType.SAVE_CAR_DATA_ACTION,
-    payload: { placa, tipoCarro },
+    payload: { placa, tipoCarro, ciudad },
   }),
 
   resetAction: () => ({

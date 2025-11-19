@@ -9,7 +9,7 @@ import { RootState } from "../../../../store/mapStore";
 import { closeNewRequest } from "./_redux/addFormReducer";
 import { useEffect, useState } from "react";
 import { resetAction, uploadRequestAction } from "../_redux/requestAddAction";
-import { RequestListAction } from "../../requestList/_redux/requestListAction";
+import { getParkingByCityAction, RequestListAction } from "../../requestList/_redux/requestListAction";
 import { isActionOf } from "../../../../core/redux/actions";
 import {
   REQUEST_NEW_REDUCER_NAME,
@@ -18,6 +18,7 @@ import {
 } from "../_redux/requestAddReducer";
 import { NotificationManager } from "react-notifications";
 import { ParkingModel } from "../../../../core/models/ParkingModel";
+import { isUserAdmin } from "../../../../core/utils/FireBaseTools";
 
 export const ParkingAddForm = () => {
   const result = useSelector((state: RootState) => state.requestNew.result);
@@ -32,7 +33,9 @@ export const ParkingAddForm = () => {
   });
 
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
-
+  const ciudad = useSelector(
+    (state: RootState) => state.requestNew.CarData?.ciudad
+  );
   const validate = (): boolean => {
     const err: { [key: string]: string } = {};
     if (!parking.nombreParqueadero) err.nombreParqueadero = "Nombre obligatorio";
@@ -61,8 +64,12 @@ export const ParkingAddForm = () => {
 
   useEffect(() => {
     if (isActionOf(result.action, uploadRequestSuccessReducer)) {
-      dispatch(RequestListAction());
-      NotificationManager.success(result.messageUser, "success", 3000);
+      if (isUserAdmin()) {
+        dispatch(RequestListAction());
+      }
+      else {
+        dispatch(getParkingByCityAction(ciudad || 'Medellin'))
+      } NotificationManager.success(result.messageUser, "success", 3000);
       dispatch(closeNewRequest());
       setParking({
         nombreParqueadero: "",

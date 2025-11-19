@@ -1,13 +1,14 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { RequestModel } from "../../../../core/models/RequestModel";
 import { ResultModel } from "../../../../core/redux/resultModel";
-import { ParkingUserModel } from "../../../../core/models/ParkingModel";
+import { ParkingModel, ParkingUserModel } from "../../../../core/models/ParkingModel";
 
 export const REQUEST_LIST_REDUCER_NAME = "requestListReducer";
 
 export interface RequestListReducerModel {
   requestList: Array<RequestModel>; //AS A RequestListMODEL
-  userStatus: ParkingUserModel | undefined
+  userStatus: ParkingUserModel | undefined | ParkingUserModel[]
+  parking: ParkingModel | undefined
   result: ResultModel; //AS A RESULT MODEL
 }
 
@@ -16,6 +17,7 @@ export const requestListSlice = createSlice({
   initialState: {
     requestList: {},
     userStatus: undefined,
+    parking: undefined,
     result: {},
   } as RequestListReducerModel,
   reducers: {
@@ -85,7 +87,34 @@ export const requestListSlice = createSlice({
 
       }) as RequestListReducerModel,
 
+    getParkingByIdReducer: (state, action) =>
+      ({
+        ...state,
+        result: {
+          action,
+          error: false,
+        },
+      }) as RequestListReducerModel,
+    getParkingByIdSuccessReducer: (state, action) =>
+      ({
+        ...state,
+        parking: action.payload,
+        result: {
+          action,
+          error: false,
+          messageUser: "Parking Obtenido",
+        },
+      }) as RequestListReducerModel,
+    getParkingByIdErrorReducer: (state, action) =>
+      ({
+        ...state,
+        result: {
+          action,
+          error: true,
+          messageUser: action.payload.response.data.message,
+        },
 
+      }) as RequestListReducerModel,
   },
 });
 
@@ -97,7 +126,10 @@ export const {
   RequestListSuccessReducer,
   getUserStatusErrorReducer,
   getUserStatusReducer,
-  getUserStatusSuccessReducer
+  getUserStatusSuccessReducer,
+  getParkingByIdErrorReducer,
+  getParkingByIdReducer,
+  getParkingByIdSuccessReducer
 } = requestListSlice.actions;
 
 export default requestListSlice.reducer;

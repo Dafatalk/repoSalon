@@ -17,22 +17,21 @@ export const AppRoutes = () => {
   const { user } = useAuth();
 
   const carData = useSelector((state: RootState) => state.requestNew.CarData);
+  const byMail = useSelector((state: RootState) => state.listRequest.userStatus);
+
   const [userChecked, setUserChecked] = useState(false);
   const isCarDataEmpty = carData == null || Object.keys(carData).length === 0;
+  const isByMailEmpty = byMail == null || Object.keys(byMail).length === 0;
 
 
   useEffect(() => {
-    console.log("ESTE ES EL CURRENT", user);
-    console.log("ESTE ES EL CARDATA:", carData);
-    console.log("EL isUserAdmin", isUserAdmin());
-    console.log("DATACARD EMPTY BLEAN", isCarDataEmpty);
-
-    if (user && isCarDataEmpty && !isUserAdmin()) {
+    if (user && isCarDataEmpty && !isUserAdmin() && isByMailEmpty) {
       setOpen(true);
-    } else {
+    }
+    else {
       setOpen(false);
     }
-  }, [isCarDataEmpty, userChecked, user, carData]);
+  }, [isCarDataEmpty, userChecked, user, carData, byMail]);
 
 
   return (

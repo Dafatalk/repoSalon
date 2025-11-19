@@ -9,7 +9,7 @@ import { RootState } from "../../../../store/mapStore";
 import { useEffect, useState } from "react";
 import { closeEditForm } from "./_redux/EditFormReducer";
 import { uploadRequestEditAction } from "../_redux/requestEditAction";
-import { RequestListAction } from "../../requestList/_redux/requestListAction";
+import { getParkingByCityAction, RequestListAction } from "../../requestList/_redux/requestListAction";
 import { NotificationManager } from "react-notifications";
 import { isActionOf } from "../../../../core/redux/actions";
 import {
@@ -17,6 +17,7 @@ import {
   uploadRequestEditSuccessReducer,
 } from "../_redux/requestEditReducer";
 import { ParkingModel } from "../../../../core/models/ParkingModel";
+import { isUserAdmin } from "../../../../core/utils/FireBaseTools";
 
 export const ParkingEditForm = () => {
   const result = useSelector((state: RootState) => state.editRequest.result);
@@ -39,7 +40,9 @@ export const ParkingEditForm = () => {
     ciudadResidencia: "",
     tarifa: 0,
   });
-
+  const ciudad = useSelector(
+    (state: RootState) => state.requestNew.CarData?.ciudad
+  );
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
 
   const validate = (): boolean => {
@@ -59,7 +62,12 @@ export const ParkingEditForm = () => {
       return;
     }
     dispatch(uploadRequestEditAction(parking, parking.id || ""));
-    dispatch(RequestListAction());
+    if (isUserAdmin()) {
+      dispatch(RequestListAction());
+    }
+    else {
+      dispatch(getParkingByCityAction(ciudad || 'Medellin'))
+    }
   };
 
   const isEditFormOpen = useSelector(
@@ -72,8 +80,12 @@ export const ParkingEditForm = () => {
 
   useEffect(() => {
     if (isActionOf(result.action, uploadRequestEditSuccessReducer)) {
-      dispatch(RequestListAction());
-      NotificationManager.success(result.messageUser, "success", 3000);
+      if (isUserAdmin()) {
+        dispatch(RequestListAction());
+      }
+      else {
+        dispatch(getParkingByCityAction(ciudad || 'Medellin'))
+      } NotificationManager.success(result.messageUser, "success", 3000);
       dispatch(closeEditForm());
     }
     if (isActionOf(result.action, uploadRequestEditErrorReducer)) {

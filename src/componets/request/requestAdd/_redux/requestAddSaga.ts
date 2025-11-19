@@ -26,6 +26,7 @@ type SaveDataCarAction = {
   payload: {
     placa: string;
     tipoCarro: string;
+    ciudad: string
   };
 };
 

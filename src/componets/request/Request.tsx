@@ -9,7 +9,7 @@ import { ParkingAddForm } from "./requestAdd/requestAddForm/RequestAddForm";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "../../store/mapStore";
 import { useEffect, useState } from "react";
-import { RequestListAction } from "./requestList/_redux/requestListAction";
+import { getParkingByCityAction, RequestListAction } from "./requestList/_redux/requestListAction";
 import DeleteIcon from "@mui/icons-material/Delete";
 import { uploadRequestDeleteAction } from "./requestDelete/_redux/requestDeleteAction";
 import { isActionOf } from "../../core/redux/actions";
@@ -18,46 +18,92 @@ import {
   uploadRequestDeleteErrorReducer,
 } from "./requestDelete/_redux/requestDeleteReducer";
 import { NotificationManager } from "react-notifications";
-import { uploadRequestEditAction } from "./requestEdit/_redux/requestEditAction";
-import { isUserAdmin } from "../../core/utils/FireBaseTools";
+import { resetAction, uploadRequestEditAction, userEditParkStatusAction } from "./requestEdit/_redux/requestEditAction";
+import { getActualEmail, isUserAdmin } from "../../core/utils/FireBaseTools";
 import { ParkingModel } from "../../core/models/ParkingModel";
+import { parkStatusEditErrorReducer, parkStatusEditSuccessReducer } from "./requestEdit/_redux/requestEditReducer";
+import { useNavigate } from "react-router-dom";
 
 export const Request = () => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
 
   const requestList = useSelector(
     (state: RootState) => state.listRequest.result.list
   );
+  const ciudad = useSelector(
+    (state: RootState) => state.requestNew.CarData?.ciudad
+  );
+  const carData = useSelector(
+    (state: RootState) => state.requestNew.CarData
+  );
   const result = useSelector((state: RootState) => state.deletRequest.result);
+  const resultOfSelect = useSelector((state: RootState) => state.editRequest.result);
   const handleDeleteClick = (id: string) => {
     dispatch(uploadRequestDeleteAction(id));
   };
-  const handleUploadClick = (request: ParkingModel) => {
-    const updatedRequest: ParkingModel = {
-      ...request,
-    };
-    dispatch(uploadRequestEditAction(updatedRequest, request?.id || ''));
+  // const handleUploadClick = (request: ParkingModel) => {
+  //   const updatedRequest: ParkingModel = {
+  //     ...request,
+  //   };
+  //   dispatch(uploadRequestEditAction(updatedRequest, request?.id || ''));
+  // };
+
+  const handleUploadClick = async (request: ParkingModel) => {
+    const email = await getActualEmail();
+    dispatch(userEditParkStatusAction(email || '', request?.id || '', carData?.placa || '', carData?.tipoCarro || ''));
   };
+  useEffect(() => {
+    if (ciudad) {
+      dispatch(getParkingByCityAction(ciudad || 'Medellin'))
+    }
+  }, [ciudad])
 
   useEffect(() => {
+    if (isUserAdmin()) {
+      dispatch(RequestListAction());
+    }
+    else {
+      dispatch(getParkingByCityAction(ciudad || 'Medellin'))
 
-    dispatch(RequestListAction());
+    }
   }, [dispatch, ParkingAddForm]);
 
   useEffect(() => {
-    dispatch(RequestListAction());
+    if (isUserAdmin()) {
+      dispatch(RequestListAction());
+    }
+    else {
+      dispatch(getParkingByCityAction(ciudad || 'Medellin'))
+    }
   }, []);
 
   useEffect(() => {
     if (isActionOf(result.action, uploadRequestDeleteSuccessReducer)) {
-      dispatch(RequestListAction());
-      NotificationManager.success(result.messageUser, "success", 3000);
+      if (isUserAdmin()) {
+        dispatch(RequestListAction());
+      }
+      else {
+        dispatch(getParkingByCityAction(ciudad || 'Medellin'))
+      } NotificationManager.success(result.messageUser, "success", 3000);
     }
 
     if (isActionOf(result.action, uploadRequestDeleteErrorReducer)) {
       NotificationManager.error(result.error, "error", 3000);
     }
   }, [result]);
+
+  useEffect(() => {
+    if (isActionOf(resultOfSelect.action, parkStatusEditSuccessReducer)) {
+      NotificationManager.success(resultOfSelect.messageUser, "success", 3000);
+      navigate("/parking-data");
+      dispatch(resetAction())
+    }
+
+    if (isActionOf(resultOfSelect.action, parkStatusEditErrorReducer)) {
+      NotificationManager.error(resultOfSelect.error, "error", 3000);
+    }
+  }, [resultOfSelect]);
   return (
     <>
       <section className="page-contain">
@@ -92,13 +138,10 @@ export const Request = () => {
                     </>
                   ) : (
                     <>
-                      {parking.translator == null ? (
-                        <Button onClick={() => handleUploadClick(parking)}>
-                          Tomar parqueadero
-                        </Button>
-                      ) : (
-                        <h4>the job was taken by {parking.translator}</h4>
-                      )}
+                      <Button onClick={() => handleUploadClick(parking)}>
+                        Tomar parqueadero
+                      </Button>
+
                     </>
                   )}
                 </Box>

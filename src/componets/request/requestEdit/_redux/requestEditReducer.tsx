@@ -21,6 +21,7 @@ export const requestEditSlice = createSlice({
       ({
         ...state,
         requestEdit: {},
+
         result: {
           action,
           error: false,
@@ -40,7 +41,7 @@ export const requestEditSlice = createSlice({
         result: {
           action,
           error: false,
-          messageUser: "El usuario se editó correctamente",
+          messageUser: "El parqueadero se editó correctamente",
         },
       }) as RequestEditReducerModel,
     uploadRequestEditErrorReducer: (state, action) =>

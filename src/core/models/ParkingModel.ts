@@ -19,11 +19,10 @@ export interface ParkingCreateModel {
 
 export interface ParkingUserModel {
     id: string;
-    parkingId: string;
-    mail: string;
-    horarioEntrada: Date | null;
-    nombre: string;
-    direccion: string;
+    idParqueadero: string;
+    emailUsuario: string;
+    placa: string;
+    tipoVehiculo: string;
     ciudad: string;
 
 }

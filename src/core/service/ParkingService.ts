@@ -15,11 +15,15 @@ export class ParkingService {
     }
     private saveRequestEndPoint = `${this.PAHT_URI}`;
     private getRequestEndPoint = `${this.PAHT_URI}`;
-    private getParkingUSer = `${this.PAHT_URI}/parkingUser`;
+    private getRequestEndPointByCity = `${this.PAHT_URI}/buscarPorCiudad?ciudadId=`;
+
+    private getParkingUSer = `${this.PAHT_URI}/buscar-por-email?email=`;
+    private getParkingById = `${this.PAHT_URI}/`;
+
 
     private deletRequestEndPoint = `${this.PAHT_URI}`;
     private editRequestEndPoint = `${this.PAHT_URI}`;
-    private editParkingStatusEndPoint = `${this.PAHT_URI}/parkingStatus`;
+    private createParkinguserEndPoint = `${this.PAHT_URI}/parqueaderousuario`;
 
 
     public saveParking(
@@ -67,14 +71,18 @@ export class ParkingService {
     }
 
     public editParkingStatus(
-        userName: string, horarioEntrada: Date, id: string
+        mail: string, placa: string, tipoCarro: string
+        , id: string
     ): Promise<AxiosResponse<any>> {
         try {
             const body = {
-                userName: userName,
-                horarioEntrada: horarioEntrada
+                idParqueadero: id,
+                emailUsuario: mail,
+                placa: placa,
+                tipoVehiculo: tipoCarro
+
             }
-            return axios.put<any>(`${this.editParkingStatusEndPoint}/${id}`, body);
+            return axios.post<any>(`${this.createParkinguserEndPoint}`, body);
         } catch (error: any) {
             console.error(error);
             return Promise.reject(error.response?.data || error.message || error);
@@ -82,11 +90,29 @@ export class ParkingService {
     }
     public getParkingUser(mail: string): Promise<AxiosResponse<ParkingUserModel>> {
         try {
-            return axios.get<ParkingUserModel>(`${this.getParkingUSer}/${mail}`);
+            return axios.get<ParkingUserModel>(`${this.getParkingUSer}${mail}`);
         } catch (error) {
             console.error(error);
             throw error;
         }
     }
+
+    public getById(id: string): Promise<AxiosResponse<ParkingModel>> {
+        try {
+            return axios.get<ParkingModel>(`${this.getParkingById}${id}`);
+        } catch (error) {
+            console.error(error);
+            throw error;
+        }
+    }
+    public getParkingsByCity(city: string): Promise<AxiosResponse<ParkingModel[]>> {
+        try {
+            return axios.get<ParkingModel[]>(`${this.getRequestEndPointByCity}${city}`);
+        } catch (error) {
+            console.error(error);
+            throw error;
+        }
+    }
+
 
 }

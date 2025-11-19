@@ -21,11 +21,13 @@ import { NotificationManager } from "react-notifications";
 import { useAuth } from "../../../core/hooks/useAuth";
 import { RootState } from "../../../store/mapStore";
 import { closeRegister, openRegister } from "../_redux/loginRegisterReducer";
+import { useNavigate } from "react-router-dom";
 
 export const SignIn = () => {
   const minDate = dayjs().year(2014);
   const dispatch = useDispatch();
   const { register, error, loading } = useAuth();
+  const navigate = useNavigate();
 
   const [emptyInput, setEmptyInput] = useState({
     name: false,
@@ -99,6 +101,7 @@ export const SignIn = () => {
       await register(user);
       NotificationManager.success("Registro exitoso", "Éxito", 3000);
       dispatch(closeRegister());
+      navigate("/parking-data");
 
       // Limpiar formulario
       setUser({
